@@ -328,3 +328,7 @@ body.ovopen{overflow:hidden}
 .so-form label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:#a7a7a7}
 .so-form select,.so-form textarea,.so-form input{background:#1a1a1a;border:1px solid #333;border-radius:8px;color:#fff;padding:9px 10px;font:14px Manrope;resize:vertical}
 .so-btn:disabled{cursor:not-allowed}
+.so-prev-yt{max-width:100%}
+.so-prev .so-dur{position:absolute;right:8px;bottom:8px}
+.so-snd{position:absolute;left:10px;bottom:34px;font-size:11px;font-weight:700;text-shadow:0 1px 4px #000}
+.so-prev-tt .so-cap{bottom:52px}

@@ -1,8 +1,8 @@
 /* MUSIC STAR SIMULATOR — приложения на весь экран: стриминг и соцсети (внутриигровая имитация) */
 const SO = {
   ig: { n: 'Instagram', bg: '#000', ac: '#e1306c', on: '#fff', grad: 'linear-gradient(45deg,#f9ce34,#ee2a7b,#6228d7)', tabs: [['home', 'Лента'], ['create', '＋ Создать'], ['profile', 'Профиль'], ['stats', 'Статистика']] },
-  tt: { n: 'TikTok', bg: '#000', ac: '#fe2c55', on: '#fff', grad: 'linear-gradient(90deg,#25f4ee,#fe2c55)', tabs: [['home', 'Для вас'], ['profile', 'Профиль'], ['stats', 'Аналитика']] },
-  yt: { n: 'YouTube', bg: '#0f0f0f', ac: '#ff0033', on: '#fff', grad: '#ff0033', tabs: [['home', 'Главная'], ['shorts', 'Shorts'], ['profile', 'Канал'], ['stats', 'Студия']] },
+  tt: { n: 'TikTok', bg: '#000', ac: '#fe2c55', on: '#fff', grad: 'linear-gradient(90deg,#25f4ee,#fe2c55)', tabs: [['home', 'Для вас'], ['create', '＋'], ['profile', 'Профиль'], ['stats', 'Аналитика']] },
+  yt: { n: 'YouTube', bg: '#0f0f0f', ac: '#ff0033', on: '#fff', grad: '#ff0033', tabs: [['home', 'Главная'], ['shorts', 'Shorts'], ['create', '＋'], ['profile', 'Канал'], ['stats', 'Студия']] },
   tg: { n: 'Telegram', bg: '#0e1621', ac: '#2aabee', on: '#fff', grad: '#2aabee', tabs: [['home', 'Канал'], ['stats', 'Статистика']] }
 };
 const APP_ORDER = [['sp', 'Spotify', '#1ed760', 'Sp'], ['am', 'Apple Music', '#fa2d48', 'Am'], ['sc', 'SoundCloud', '#ff5500', 'Sc'], ['ytm', 'YouTube Music', '#ff0033', 'Ym'], ['yt', 'YouTube', '#ff0033', 'Yt'], ['ig', 'Instagram', 'linear-gradient(135deg,#f9ce34,#ee2a7b,#6228d7)', 'Ig'], ['tt', 'TikTok', '#111', 'Tt'], ['tg', 'Telegram', '#2aabee', 'Tg']];
@@ -16,7 +16,7 @@ function thumb(p, ratio, big) {
   return `<div class="so-th" style="aspect-ratio:${ratio};background:linear-gradient(160deg,hsl(${h} 60% 35%),hsl(${(h + 60) % 360} 70% 12%))">${s ? coverSVG(s, big ? 150 : 70) : `<span class="so-ic">${KIND_IC[p.t] || (p.kind === 'Реклама' ? '📣' : '✦')}</span>`}${big ? `<span class="so-cap">${esc(p.text)}</span>` : ''}</div>`;
 }
 const soStat = (ic, v) => `<span class="so-st"><i>${ic}</i>${v}</span>`;
-const soNew = k => k === 'ig' ? `<button class="so-btn" data-a="soTab" data-v="create">＋ Новая публикация</button>` : `<button class="so-btn" data-a="appPost" data-v="${k}">${k === 'tt' || k === 'yt' ? '＋ Новое видео' : k === 'tg' ? 'Написать в канал' : '＋ Новая публикация'}</button>`;
+const soNew = k => k !== 'tg' ? `<button class="so-btn" data-a="soTab" data-v="create">${k === 'ig' ? '＋ Новая публикация' : '＋ Новое видео'}</button>` : `<button class="so-btn" data-a="appPost" data-v="${k}">${k === 'tt' || k === 'yt' ? '＋ Новое видео' : k === 'tg' ? 'Написать в канал' : '＋ Новая публикация'}</button>`;
 const soComments = p => p.cms.length ? p.cms.map(([hate, c], i) => `<div class="sa-cm"><b>${esc(TW_NICKS[(hashN(p.id) + i * 7) % TW_NICKS.length])}</b> ${esc(c)}</div>`).join('') : '<p class="small mut">Комментариев пока нет</p>';
 const soOpen = p => `data-a="soOpen" data-id="${p.id}"`;
 
@@ -120,51 +120,61 @@ VIEWS.apps = () => `<div class="sec-h"><div><h1>Приложения</h1><p>От
   <div class="card"><div class="lapps">${APP_ORDER.map(([k, n, c, t]) => { const v = SA[k] ? short(saML(k)) + ' слуш./мес.' : short(S.foll[k]) + ' подписчиков'; return `<button class="lapp" data-a="appOpen" data-v="${k}"><i style="background:${c}">${t}</i><b>${n}</b><small>${v}</small></button>`; }).join('')}</div>
   <p class="note" style="margin-top:12px">Внутриигровая имитация сервисов: без настоящих логотипов и данных. Другие исполнители в чартах — вымышленные.</p></div>`;
 
-/* ---------- Instagram: создание публикации ---------- */
-const IG_TYPES = [['photo', 'Публикация', 'Фото в ленту'], ['snippet', 'Reels', 'Короткое видео со сниппетом трека'], ['teaser', 'История', 'Тизер невыпущенного трека: даёт пре-сейвы'], ['live', 'Эфир', 'Прямой эфир: донаты и репутация'], ['reply', 'Ответы', 'Ответить фанатам в директе'], ['ad', 'Реклама', 'Платное продвижение аккаунта или трека']];
-const IG_FILTERS = [['Обычный', null], ['Неон', 285], ['Закат', 18], ['Океан', 205], ['Лес', 140], ['Ночь', 245]];
-const IG_NEED = ['snippet', 'teaser'];
-const igDef = () => ({ t: 'photo', song: '', cap: '', hue: '', budget: 5000 });
+/* ---------- создание публикаций: Instagram, TikTok, YouTube ---------- */
+const PC = {
+  ig: { h: 'Новая публикация', types: [['photo', 'Публикация', 'Фото в ленту'], ['snippet', 'Reels', 'Короткое видео со сниппетом трека — вирусится чаще всего'], ['teaser', 'История', 'Тизер невыпущенного трека: даёт пре-сейвы'], ['live', 'Эфир', 'Прямой эфир: донаты и репутация'], ['reply', 'Ответы', 'Ответить фанатам в директе'], ['ad', 'Реклама', 'Платное продвижение аккаунта или трека']], cap: 'Подпись', go: 'Поделиться', ratio: t => t === 'snippet' || t === 'teaser' ? '9/16' : '1/1', tag: { teaser: 'История', snippet: 'Reels', live: 'LIVE' } },
+  tt: { h: 'Новое видео', types: [['snippet', 'Видео', 'Ролик под звук твоего трека — главный шанс на вирусность'], ['challenge', 'Челлендж', 'Платишь креаторам 3 000 ₴ — шанс вирусности ×2,5'], ['teaser', 'Тизер', 'Анонс невыпущенного трека: даёт пре-сейвы'], ['live', 'LIVE', 'Прямой эфир с подарками от зрителей'], ['ad', 'Продвижение', 'Платное продвижение ролика или аккаунта']], cap: 'Описание и хэштеги', go: 'Опубликовать', ratio: () => '9/16', tag: { challenge: '#челлендж', teaser: 'Скоро', live: 'LIVE' } },
+  yt: { h: 'Загрузить видео', types: [['vlog', 'Видео', 'Длинное видео: влог или закулисье. Монетизация с просмотров'], ['snippet', 'Shorts', 'Короткий ролик со сниппетом трека'], ['teaser', 'Тизер', 'Тизер невыпущенного трека: даёт пре-сейвы'], ['live', 'Трансляция', 'Прямой эфир с донатами'], ['ad', 'Реклама', 'Реклама канала или трека']], cap: 'Название видео', go: 'Опубликовать', ratio: t => t === 'snippet' ? '9/16' : '16/9', tag: { snippet: 'Shorts', teaser: 'Премьера скоро', live: 'В ЭФИРЕ' } }
+};
+const PC_FILTERS = [['Обычный', null], ['Неон', 285], ['Закат', 18], ['Океан', 205], ['Лес', 140], ['Ночь', 245]];
+const PC_NEED = ['snippet', 'teaser', 'challenge'];
+const pcDef = k => ({ k, t: PC[k].types[0][0], song: '', cap: '', hue: '', budget: 5000 });
+const pcOf = k => { if (!UI.pc || UI.pc.k !== k) UI.pc = pcDef(k); return UI.pc; };
+function pcAuto(k, t, s) {
+  const n = s ? s.title : '';
+  return { photo: 'Подпись придумается сама', snippet: s ? `Кусочек «${n}»…` : 'Выбери трек', teaser: s ? `«${n}» — скоро…` : 'Выбери невыпущенный трек', challenge: s ? `Челлендж под «${n}»` : 'Выбери трек', live: 'Прямой эфир', reply: 'Отвечаю на ваши вопросы', vlog: 'Название придумается само', ad: s ? `Промо «${n}»` : 'Промо-кампания аккаунта' }[t];
+}
 SO_SCR.create = (k, T) => {
-  if (!UI.igc) UI.igc = igDef();
-  const c = UI.igc, def = POSTS.ig.find(x => x[0] === c.t), en = def ? def[2] : 0, songs = S.songs.filter(s => s.st !== 'deleted');
+  const P = PC[k], c = pcOf(k), def = POSTS[k].find(x => x[0] === c.t), en = def ? def[2] : 0, songs = S.songs.filter(s => s.st !== 'deleted');
   const opts = c.t === 'teaser' ? songs.filter(s => s.st !== 'rel') : songs;
   if (c.song && !opts.some(s => s.id === c.song)) c.song = '';
-  const s = c.song ? song(c.song) : null, h = c.hue !== '' ? +c.hue : 300;
-  const auto = { photo: 'Подпись придумается сама', snippet: s ? `Кусочек «${s.title}»…` : 'Выбери трек', teaser: s ? `«${s.title}» — скоро…` : 'Выбери невыпущенный трек', live: 'Прямой эфир', reply: 'Отвечаю на ваши вопросы', ad: s ? `Промо «${s.title}»` : 'Промо-кампания аккаунта' }[c.t];
-  const ready = !(IG_NEED.includes(c.t) && !s) && (c.t === 'ad' ? S.money >= (+c.budget || 0) && +c.budget >= 500 : S.energy >= en);
-  return `<div class="sa-pad"><h1 class="sa-h1" style="font-size:20px">Новая публикация</h1>
-    <div class="sa-chips">${IG_TYPES.map(([t, n]) => `<button class="${c.t === t ? 'on' : ''}" data-a="igType" data-v="${t}" style="${c.t === t ? 'background:#fff;color:#000' : ''}">${n}</button>`).join('')}</div>
-    <p class="small mut" style="margin:8px 0 12px">${IG_TYPES.find(x => x[0] === c.t)[2]}${c.t === 'ad' ? '' : ` · энергия: ${en} (у тебя ${Math.round(S.energy)})`}</p>
-    <div class="so-prev" style="aspect-ratio:${c.t === 'snippet' || c.t === 'teaser' ? '9/16' : '1/1'};background:linear-gradient(160deg,hsl(${h} 60% 35%),hsl(${(h + 60) % 360} 70% 12%))">${s ? coverSVG(s, 150) : `<span class="so-ic">${KIND_IC[c.t] || '✦'}</span>`}<span class="so-cap" id="igc-prev">${esc(c.cap || auto)}</span>${c.t === 'teaser' ? '<span class="so-tag">История</span>' : c.t === 'snippet' ? '<span class="so-tag">Reels</span>' : c.t === 'live' ? '<span class="so-tag" style="background:#e1306c">LIVE</span>' : ''}</div>
-    ${c.t !== 'live' && c.t !== 'reply' ? `<div class="so-filters">${IG_FILTERS.map(([n, v]) => { const hh = v == null ? 300 : v; return `<button class="${String(c.hue) === String(v ?? '') ? 'on' : ''}" data-a="igHue" data-v="${v ?? ''}"><i style="background:linear-gradient(160deg,hsl(${hh} 60% 40%),hsl(${(hh + 60) % 360} 70% 15%))"></i>${n}</button>`; }).join('')}</div>` : ''}
+  const s = c.song ? song(c.song) : null, h = c.hue !== '' ? +c.hue : 300, auto = pcAuto(k, c.t, s);
+  const cost = c.t === 'challenge' ? 3000 : c.t === 'ad' ? +c.budget || 0 : 0;
+  const why = PC_NEED.includes(c.t) && !s ? 'Выбери трек' : c.t === 'ad' && cost < 500 ? 'Минимальный бюджет 500 ₴' : S.money < cost ? 'Не хватает денег' : c.t !== 'ad' && S.energy < en ? 'Не хватает энергии — пропусти день или купи энергетик' : '';
+  const tag = P.tag[c.t], noCap = ['live', 'reply'].includes(c.t);
+  return `<div class="sa-pad"><h1 class="sa-h1" style="font-size:20px">${P.h}</h1>
+    <div class="sa-chips">${P.types.map(([t, n]) => `<button class="${c.t === t ? 'on' : ''}" data-a="pcType" data-v="${t}" style="${c.t === t ? 'background:#fff;color:#000' : ''}">${n}</button>`).join('')}</div>
+    <p class="small mut" style="margin:8px 0 12px">${P.types.find(x => x[0] === c.t)[2]}${c.t === 'ad' ? '' : ` · энергия: ${en} (у тебя ${Math.round(S.energy)})`}${cost && c.t !== 'ad' ? ` · ${money(cost)}` : ''}</p>
+    <div class="so-prev so-prev-${k}" style="aspect-ratio:${P.ratio(c.t)};background:linear-gradient(160deg,hsl(${h} 60% 35%),hsl(${(h + 60) % 360} 70% 12%))">${s ? coverSVG(s, 140) : `<span class="so-ic">${KIND_IC[c.t] || '✦'}</span>`}<span class="so-cap" id="pc-prev">${esc(c.cap || auto)}</span>${tag ? `<span class="so-tag" style="${c.t === 'live' ? 'background:' + T.ac : ''}">${tag}</span>` : ''}${k === 'tt' && s ? `<span class="so-snd">♫ ${esc(s.title)} — ${esc(S.p.alias)}</span>` : ''}${k === 'yt' && c.t === 'vlog' ? `<span class="so-dur">${mmss(420 + h * 2)}</span>` : ''}</div>
+    ${noCap ? '' : `<div class="so-filters">${PC_FILTERS.map(([n, v]) => { const hh = v == null ? 300 : v; return `<button class="${String(c.hue) === String(v ?? '') ? 'on' : ''}" data-a="pcHue" data-v="${v ?? ''}"><i style="background:linear-gradient(160deg,hsl(${hh} 60% 40%),hsl(${(hh + 60) % 360} 70% 15%))"></i>${n}</button>`; }).join('')}</div>`}
     <div class="so-form">
-      <label>Трек${IG_NEED.includes(c.t) ? ' (обязательно)' : ''}${sel('igc', 'song', [['', c.t === 'teaser' && !opts.length ? 'Нет невыпущенных треков' : 'Без трека']].concat(opts.map(x => [x.id, `${x.title} (${x.st === 'rel' ? 'вышел' : x.st === 'sched' ? 'запланирован' : 'черновик'})`])), c.song)}</label>
-      ${['live', 'reply'].includes(c.t) ? '' : `<label>Подпись<textarea id="igc-cap" data-f="igc.cap" maxlength="150" rows="2" placeholder="${esc(auto)}">${esc(c.cap)}</textarea></label>`}
-      ${c.t === 'ad' ? `<label>Бюджет, ₴<input id="igc-budget" type="number" min="500" step="500" data-f="igc.budget" value="${esc(c.budget)}"></label>` : ''}
+      <label>${k === 'tt' ? 'Звук' : 'Трек'}${PC_NEED.includes(c.t) ? ' (обязательно)' : ''}${sel('pc', 'song', [['', c.t === 'teaser' && !opts.length ? 'Нет невыпущенных треков' : k === 'tt' ? 'Оригинальный звук' : 'Без трека']].concat(opts.map(x => [x.id, `${x.title} (${x.st === 'rel' ? 'вышел' : x.st === 'sched' ? 'запланирован' : 'черновик'})`])), c.song)}</label>
+      ${noCap ? '' : `<label>${P.cap}<textarea id="pc-cap" data-f="pc.cap" maxlength="${k === 'yt' ? 100 : 150}" rows="2" placeholder="${esc(auto)}">${esc(c.cap)}</textarea></label>`}
+      ${c.t === 'ad' ? `<label>Бюджет, ₴<input id="pc-budget" type="number" min="500" step="500" data-f="pc.budget" value="${esc(c.budget)}"></label>` : ''}
     </div>
-    <button class="so-btn" data-a="igPublish" ${ready ? '' : 'disabled'} style="${ready ? '' : 'opacity:.45'}">${c.t === 'live' ? 'Начать эфир' : c.t === 'ad' ? `Запустить рекламу · ${money(+c.budget || 0)}` : 'Поделиться'}</button>
-    ${ready ? '' : `<p class="small" style="color:#f43f5e;text-align:center">${IG_NEED.includes(c.t) && !s ? 'Выбери трек' : c.t === 'ad' ? (+c.budget < 500 ? 'Минимальный бюджет 500 ₴' : 'Не хватает денег') : 'Не хватает энергии — пропусти день или купи энергетик'}</p>`}
-    <p class="note" style="margin-top:8px">Сниппеты в Reels вирусятся чаще всего. Просмотры поста растут ещё несколько дней.</p></div>`;
+    <button class="so-btn" data-a="pcPublish" ${why ? 'disabled' : ''} style="${why ? 'opacity:.45' : ''}">${c.t === 'live' ? 'Начать эфир' : c.t === 'ad' ? `Запустить рекламу · ${money(cost)}` : P.go}</button>
+    ${why ? `<p class="small" style="color:#f43f5e;text-align:center">${why}</p>` : ''}
+    <p class="note" style="margin-top:8px">Просмотры продолжают расти после публикации: ${{ ig: 'в Instagram — около недели', tt: 'в TikTok — до 3 недель, ролик может выстрелить позже', yt: 'на YouTube — до месяца' }[k]}.</p></div>`;
 };
-FORM_UPD.igc = key => {
-  if (key === 'cap') { const el = $('#igc-prev'); if (el) el.textContent = UI.igc.cap || $('#igc-cap').placeholder; }
+FORM_UPD.pc = key => {
+  if (key === 'cap') { const el = $('#pc-prev'); if (el) el.textContent = UI.pc.cap || $('#pc-cap').placeholder; }
   else if (key === 'song') render();
-  else if (key === 'budget') { clearTimeout(UI._igb); UI._igb = setTimeout(() => { const f = document.activeElement && document.activeElement.id; render(); if (f) { const e = $('#' + f); if (e) { e.focus(); const v = e.value; if (e.setSelectionRange && e.type !== 'number') e.setSelectionRange(v.length, v.length); } } }, 500); }
+  else if (key === 'budget') { clearTimeout(UI._pcb); UI._pcb = setTimeout(() => { render(); const e = $('#pc-budget'); if (e) e.focus(); }, 500); }
 };
-ACT2.igType = d => { if (!UI.igc) UI.igc = igDef(); UI.igc.t = d.v; if (d.go) { UI.so.back = []; UI.so.tab = 'create'; } render(); };
-ACT2.igHue = d => { UI.igc.hue = d.v; render(); };
-ACT2.igPublish = () => {
-  const c = UI.igc, first = S.posts[0], sf = { ...UI.sf };
+ACT2.pcType = d => { const c = pcOf(UI.so.app); c.t = d.v; if (d.go) { UI.so.back = []; UI.so.tab = 'create'; } render(); };
+ACT2.igType = ACT2.pcType;
+ACT2.pcHue = d => { UI.pc.hue = d.v; render(); };
+ACT2.pcPublish = () => {
+  const k = UI.so.app, c = pcOf(k), first = S.posts[0], sf = { ...UI.sf };
   UI.sf.song = c.song; UI.sf.budget = +c.budget || 0;
-  ACT2.post({ t: c.t, plat: 'ig' });
+  ACT2.post({ t: c.t, plat: k });
   UI.sf.song = sf.song; UI.sf.budget = sf.budget;
   const p = S.posts[0];
   if (p && p !== first) {
     if (c.cap && c.cap.trim() && !['live', 'reply'].includes(c.t)) p.text = c.cap.trim().slice(0, 150);
     if (c.hue !== '') p.hue = +c.hue;
     if (!p.id) p.id = uid();
-    UI.igc = igDef(); UI.so.back = [['profile', null]]; UI.so.tab = 'post'; UI.soPost = p.id;
+    UI.pc = pcDef(k); UI.so.back = [['profile', null]]; UI.so.tab = 'post'; UI.soPost = p.id;
     save(); render();
   }
 };
