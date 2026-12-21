@@ -189,3 +189,59 @@ tr.me td:first-child{box-shadow:inset 3px 0 0 var(--pink)}
 .avbox{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:start}
 @media(max-width:600px){.avbox{grid-template-columns:1fr;justify-items:center}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* стриминговые приложения в телефоне */
+.phone .scr:has(.sa){padding:0;background:#000}
+.sa{min-height:100%;display:flex;flex-direction:column;color:#fff;font-size:13px}
+.sa-top{display:flex;align-items:center;gap:8px;padding:8px 12px;position:sticky;top:0;z-index:3;background:inherit}
+.sa-top button{background:#ffffff14;border:0;color:#fff;width:30px;height:30px;border-radius:50%;font-size:18px;line-height:1}
+.sa-top b{font-family:Unbounded;font-size:14px;flex:1}
+.sa-body{flex:1}
+.sa-pad{padding:4px 14px 16px}
+.sa-h1{font-family:Unbounded;font-size:24px;margin:6px 0 12px}
+.sa-am .sa-h1{font-family:Manrope;font-weight:800;font-size:30px}
+.sa-h3{font-size:15px;font-weight:800;margin:18px 0 8px}
+.sa-hero{border-radius:12px;padding:12px 14px;margin-bottom:6px}
+.sa-row{display:flex;align-items:center;gap:10px;width:100%;padding:7px 0;background:none;border:0;color:#fff;text-align:left;border-radius:8px}
+.sa-row:hover{background:#ffffff0d}
+.sa-row.me{background:color-mix(in srgb,var(--ac) 18%,transparent);padding:7px 6px}
+.sa-n{width:20px;text-align:center;color:#aaa;font-weight:700;flex:none}
+.sa-t{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.sa-t b,.sa-t small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sa-t small{color:#a7a7a7;font-size:11.5px}
+.sa-v{font-size:11.5px;color:#a7a7a7;flex:none}
+.sa-hs{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.sa-tile{flex:none;width:120px;display:flex;flex-direction:column;gap:2px;background:none;border:0;color:#fff;text-align:left;padding:0}
+.sa-tile b{font-size:12.5px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sa-tile small{color:#a7a7a7;font-size:11px}
+.sa-ytm .sa-tile svg{border-radius:6px}
+.sa-chartcard{width:100%;border:0;border-radius:10px;padding:18px 14px;color:#fff;text-align:left;display:flex;flex-direction:column;gap:4px}
+.sa-chartcard b{font-family:Unbounded;font-size:16px}
+.sa-chartcard small{opacity:.8;font-size:11.5px}
+.sa-chips{display:flex;gap:6px;flex-wrap:wrap}
+.sa-chips button,.sa-chips span{border:0;background:#ffffff1a;color:#fff;border-radius:999px;padding:6px 12px;font:700 12px Manrope}
+.sa-art{display:flex;flex-direction:column;align-items:center;padding:16px 14px 10px;text-align:center}
+.sa-art h1{font-family:Unbounded;font-size:26px;margin:10px 0 0}
+.sa-ver{font-size:11px;font-weight:700}
+.sa-play{width:46px;height:46px;border-radius:50%;border:0;font-size:16px;font-weight:900;flex:none}
+.sa-play.big{width:60px;height:60px;font-size:20px}
+.sa-pill{border:1px solid #ffffff55;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700}
+.sa-more{display:block;margin:10px auto 0;background:none;border:1px solid #ffffff40;color:#fff;border-radius:999px;padding:6px 14px;font:700 12px Manrope}
+.sa-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sa-grid div{background:#ffffff10;border-radius:10px;padding:9px 10px;display:flex;flex-direction:column}
+.sa-grid small{color:#a7a7a7;font-size:11px}
+.sa-grid b{font-size:16px}
+.sa-card{background:#ffffff0a;border-radius:10px;padding:10px;margin-bottom:10px}
+.sa-meta{display:flex;gap:12px;color:#a7a7a7;font-size:11.5px;margin-top:6px}
+.sa-wave{display:flex;align-items:flex-end;gap:1px;height:34px;margin-top:6px;width:100%}
+.sa-wave i{flex:1;border-radius:1px;min-width:1px}
+.sa-cm{font-size:12px;padding:6px 0;border-bottom:1px solid #ffffff12}
+.sa-cm b{color:var(--ac)}
+.sa-npc{border-radius:4px;display:grid;place-items:center;font:700 16px Unbounded;color:#fff;flex:none}
+.sa-empty{display:flex;flex-direction:column;gap:2px;padding:16px;background:#ffffff0a;border-radius:10px;color:#a7a7a7;font-size:12px}
+.sa-empty b{color:#fff}
+.sa-mini{position:sticky;bottom:44px;margin:0 8px;background:#2a2a2a;border-radius:8px;display:flex;align-items:center;gap:8px;padding:6px 8px 8px;z-index:3;overflow:hidden}
+.sa-mini button{background:none;border:0;color:#fff;font-size:14px;width:28px;height:28px}
+.sa-mini i{position:absolute;left:0;bottom:0;height:2px;background:var(--ac);width:100%;transform-origin:left;animation:saprog linear infinite}
+@keyframes saprog{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.sa-nav{position:sticky;bottom:0;display:flex;background:inherit;border-top:1px solid #ffffff14;z-index:3}
+.sa-nav button{flex:1;background:none;border:0;color:#a7a7a7;font:700 11px Manrope;padding:12px 2px}
