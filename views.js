@@ -564,7 +564,7 @@ ACT2.calm = d => { UI.calM += +d.d; render(); };
 function calendarHTML() {
   const base = dateOf(S.day), y = base.getFullYear(), mo = base.getMonth() + UI.calM;
   const first = new Date(y, mo, 1), last = new Date(y, mo + 1, 0).getDate();
-  const off = (first.getDay() + 6) % 7, d0 = Math.round((first - new Date(2027, 0, 1)) / 864e5);
+  const off = (first.getDay() + 6) % 7, d0 = Math.round((first - dateOf(0)) / 864e5);
   const ev = {};
   const add = (d, t, c) => { (ev[d] = ev[d] || []).push([t, c]); };
   S.concerts.filter(c => c.st !== 'cancel').forEach(c => add(c.day, city(c.city).n, 'ev'));

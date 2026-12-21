@@ -2,7 +2,7 @@
 var VIEW = 'home';
 var UI = {
   tab: {}, st: null, cf: null, tf: null, af: null, sf: { plat: 'ig', song: '', budget: 5000 }, phone: 'home', calM: 0, newsF: 'all', chart: 'UA',
-  cr: { first: '', last: '', alias: '', age: 19, country: 'Украина', city: 'konotop', gender: 'm', genre: 'Рэп', strong: 'lyrics', capital: 20000, av: { skin: 1, hair: 0, hc: 0, acc: 0, top: '#a855f7' } }
+  cr: { first: '', last: '', alias: '', age: 19, country: 'Украина', city: 'konotop', gender: 'm', genre: 'Рэп', strong: 'lyrics', capital: 20000, year: 2023, av: { skin: 1, hair: 0, hc: 0, acc: 0, top: '#a855f7' } }
 };
 const $ = s => document.querySelector(s);
 const SKIN = ['#f5d0b5', '#e8b48f', '#c98e62', '#a26a42', '#7a4a2a', '#4e2f1c'];
@@ -326,6 +326,7 @@ function renderCreate() {
   <div class="f mut small" style="font-weight:700">Жанр</div>${chips('genre', D.GENRES.map(g => [g, g]), c.genre)}
   <div class="f mut small" style="font-weight:700">Сильная сторона</div>${chips('strong', [['lyrics', 'Тексты'], ['vocal', 'Вокал'], ['stage', 'Сцена']], c.strong)}
   <div class="f mut small" style="font-weight:700">Начальный капитал</div>${chips('capital', [[5000, 'Скромный · 5 000 ₴'], [20000, 'Средний · 20 000 ₴'], [60000, 'Обеспеченный · 60 000 ₴']], c.capital)}
+  <div class="f mut small" style="font-weight:700">Год начала карьеры</div>${chips('year', [2023, 2024, 2025, 2026, 2027].map(y => [y, '1 января ' + y]), c.year)}
   <div class="f mut small" style="font-weight:700">Внешность: тон кожи</div>${sw('skin', SKIN, c.av.skin)}
   <div class="f mut small" style="font-weight:700">Причёска</div>${chips('hair', HAIRS.map((h, i) => [i, h]), c.av.hair)}
   <div class="f mut small" style="font-weight:700">Цвет волос</div>${sw('hc', HAIRC, c.av.hc)}
@@ -348,13 +349,13 @@ const ACT = {
   'mclose-bg': (d, el, e) => { if (e.target === el && !(S && (S.pending.length || S.battle))) closeModal(); },
   bround: d => battleRound(d.s),
   bend: () => battleEnd(),
-  cr: d => { const c = UI.cr; if (['hair', 'acc'].includes(d.k)) c.av[d.k] = +d.v; else c[d.k] = d.k === 'capital' ? +d.v : d.v; render(); },
+  cr: d => { const c = UI.cr; if (['hair', 'acc'].includes(d.k)) c.av[d.k] = +d.v; else c[d.k] = ['capital', 'year'].includes(d.k) ? +d.v : d.v; render(); },
   crav: d => { UI.cr.av[d.k] = d.k === 'top' ? d.v : +d.v; render(); },
   start: () => {
     const c = UI.cr;
     if (!c.alias.trim()) return toast('Придумай сценический псевдоним', 'r');
     if (!c.first.trim()) return toast('Введи имя', 'r');
-    newGame({ first: c.first.trim(), last: c.last.trim(), alias: c.alias.trim().slice(0, 24), age: clamp(+c.age || 19, 14, 45), country: c.country, city: c.city, gender: c.gender, genre: c.genre, strong: c.strong, capital: c.capital, av: { ...c.av } });
+    newGame({ first: c.first.trim(), last: c.last.trim(), alias: c.alias.trim().slice(0, 24), age: clamp(+c.age || 19, 14, 45), country: c.country, city: c.city, gender: c.gender, genre: c.genre, strong: c.strong, capital: c.capital, year: c.year, av: { ...c.av } });
     VIEW = 'home'; save(); render(); showPending();
   }
 };

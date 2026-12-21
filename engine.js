@@ -14,7 +14,8 @@ const smoney = n => (n < 0 ? '−' : '') + short(Math.abs(n)) + ' ₴';
 const MON = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
 const MONF = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
 const WD = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
-const dateOf = d => new Date(2027, 0, 1 + d);
+const startYear = () => (S && S.startY) || 2027;
+const dateOf = d => new Date(startYear(), 0, 1 + d);
 const dstr = d => { const x = dateOf(d); return x.getDate() + ' ' + MON[x.getMonth()] + ' ' + x.getFullYear(); };
 const dshort = d => { const x = dateOf(d); return x.getDate() + ' ' + MON[x.getMonth()]; };
 const uid = () => Math.random().toString(36).slice(2, 9);
@@ -54,7 +55,7 @@ function newGame(p) {
   const trends = {}; D.GENRES.forEach(g => trends[g] = R(0.85, 1.15));
   trends['Phonk'] *= 1.1; trends['Drill'] *= 1.05;
   S = {
-    v: 1, day: 0, p, money: p.capital, energy: 100, fans: 0, fanGeo: geo, pop: 0, rep: 12, auth: 0, hype: 0, ml: 0,
+    v: 1, day: 0, startY: p.year || 2027, p, money: p.capital, energy: 100, fans: 0, fanGeo: geo, pop: 0, rep: 12, auth: 0, hype: 0, ml: 0,
     skills: sk, foll: { ig: RI(20, 80), tt: 0, tg: 0, yt: 0, tw: 0 },
     songs: [], albums: [], concerts: [], tours: [], gigs: [], offers: [], pending: [], news: [], tx: [], posts: [],
     ach: {}, hist: [], d28: [], shop: {}, team: [], contract: null, label: null, feats: {}, featCd: {},
@@ -673,6 +674,7 @@ function breakout(s) {
 }
 function syncFriend() { const A = D.ARTISTS.find(a => a.friend); if (A && S) A.pop = Math.round(clamp(8 + S.pop * .6, 8, 70) * 10) / 10; }
 function migrate(x) {
+  x.startY = x.startY || 2027;
   x.breakouts = x.breakouts || 0; x.lift = x.lift || 1;
   if (!x.flags.morty) { x.flags.morty = true; x.news.unshift({ day: x.day, text: 'Твой друг детства Lil Morty тоже читает рэп и готов записать с тобой фит бесплатно — загляни в «Артисты» → «Друзья».', type: 'me' }); }
   x.work = x.work || { job: null, shifts: {}, total: 0, earned: 0, last: -1, miss: 0, log: [] };
