@@ -356,6 +356,7 @@ function tick() {
   S.energy = Math.min(maxEnergy(), S.energy + 35 + (S.shop.house ? 5 : 0));
   if (S.vacation > 0) S.vacation--;
   syncFriend();
+  if (typeof tickWork === 'function') tickWork();
   if (S.day % 365 === 0) { S.p.age++; news(`У ${S.p.alias} день рождения: ${S.p.age}!`, 'me'); }
   // тренды жанров
   D.GENRES.forEach(g => { S.trends[g] = clamp(S.trends[g] * R(.985, 1.016), .6, 1.6); });
@@ -674,6 +675,7 @@ function syncFriend() { const A = D.ARTISTS.find(a => a.friend); if (A && S) A.p
 function migrate(x) {
   x.breakouts = x.breakouts || 0; x.lift = x.lift || 1;
   if (!x.flags.morty) { x.flags.morty = true; x.news.unshift({ day: x.day, text: 'Твой друг детства Lil Morty тоже читает рэп и готов записать с тобой фит бесплатно — загляни в «Артисты» → «Друзья».', type: 'me' }); }
+  x.work = x.work || { job: null, shifts: {}, total: 0, earned: 0, last: -1, miss: 0, log: [] };
   x.foll.tw = x.foll.tw || 0;
   x.skills.beat = x.skills.beat ?? 10;
   x.tw = x.tw || { subs: 0, streams: [], beats: [], earned: 0, last: -1, sold: 0, status: 0 };

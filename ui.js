@@ -10,7 +10,7 @@ const HAIRC = ['#141414', '#3b2414', '#7a4a1d', '#d6b46a', '#e5e5e5', '#a855f7',
 const TOPC = ['#a855f7', '#3b82f6', '#ec4899', '#111827', '#f8fafc', '#10b981', '#f59e0b', '#ef4444'];
 const HAIRS = ['Короткие', 'Ёжик', 'Кудри', 'Длинные', 'Дреды', 'Лысый', 'Пучок'];
 const ACCS = ['Нет', 'Очки', 'Цепь', 'Кепка', 'Серьга'];
-const NAV = [['home', 'Главная'], ['studio', 'Студия'], ['artists', 'Артисты'], ['releases', 'Релизы'], ['platforms', 'Платформы'], ['social', 'Соцсети'], ['concerts', 'Концерты'], ['tours', 'Туры'], ['label', 'Лейбл'], ['twitch', 'Twitch'], ['shop', 'Магазин'], ['phone', 'Телефон'], ['news', 'Новости']];
+const NAV = [['home', 'Главная'], ['studio', 'Студия'], ['artists', 'Артисты'], ['releases', 'Релизы'], ['platforms', 'Платформы'], ['social', 'Соцсети'], ['concerts', 'Концерты'], ['tours', 'Туры'], ['label', 'Лейбл'], ['twitch', 'Twitch'], ['work', 'Работа'], ['shop', 'Магазин'], ['phone', 'Телефон'], ['news', 'Новости']];
 const IC = {
   home: 'M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1z',
   studio: 'M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v4M8 22h8',
@@ -26,6 +26,7 @@ const IC = {
   news: 'M4 4h13v16H6a2 2 0 0 1-2-2zM17 8h3v10a2 2 0 0 1-2 2M8 8h5M8 12h5M8 16h3',
   more: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
   twitch: 'M4 3h17v11l-5 5h-4l-3 3H6v-3H3V6zM11 8v5M16 8v5',
+  work: 'M12 6V4M9 2h6M5 9h14v11H5zM5 14h14M10 14v2h4v-2',
   star: 'M12 2l3 7h7l-5.5 4.5 2 7.5-6.5-4.5L5.5 21l2-7.5L2 9h7z'
 };
 const icon = (k, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${IC[k]}"/></svg>`;

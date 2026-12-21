@@ -47,7 +47,7 @@ VIEWS.home = () => {
     <div class="card"><h3>Чем займёшься сегодня?</h3><p class="note" style="margin-bottom:10px">Энергия: ${Math.round(S.energy)} из ${maxEnergy()}. Каждый новый день восстанавливает 35.</p>
       <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))">
         <button class="btn" data-a="openmic">Опен-майк · 25</button>
-        <button class="btn" data-a="job">Подработка · 35</button>
+        <button class="btn" data-a="go" data-v="work">Работа${S.work.job ? ' · ' + esc(jobOf(S.work.job).n) : ''}</button>
         <button class="btn" data-a="train" data-k="vocal">Вокал · 20</button>
         <button class="btn" data-a="train" data-k="lyrics">Тексты · 20</button>
         <button class="btn" data-a="train" data-k="stage">Сцена · 20</button>
@@ -65,7 +65,6 @@ VIEWS.home = () => {
     <div class="grid g3">${ACH.map(([id, n, d]) => `<div class="ach ${S.ach[id] != null ? 'ok' : ''}"><div class="ic">${icon('star', 18)}</div><div><b class="small">${n}</b><div class="note">${S.ach[id] != null ? 'получено ' + dshort(S.ach[id]) : d}</div></div></div>`).join('')}</div></div>
   <div class="card" style="margin-top:14px"><div class="row between"><h3>Последние новости</h3><button class="btn sm" data-a="go" data-v="news">Все новости</button></div>${newsList(S.news.slice(0, 6))}</div>`;
 };
-ACT2.job = () => { if (!useEnergy(35)) return; const n = RI(700, 1100); earn(n, 'Подработка: смена в кафе'); toast(`Смена отработана: +${money(n)}`, 'g'); after(); };
 ACT2.train = d => { if (!useEnergy(20)) return; const b = S.skills[d.k]; addSkill(d.k, 2.4); toast(`${{ vocal: 'Вокал', lyrics: 'Тексты', stage: 'Сцена' }[d.k]}: +${(S.skills[d.k] - b).toFixed(1)}`, 'g'); after(); };
 ACT2.openmic = () => {
   if (!useEnergy(25)) return;
