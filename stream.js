@@ -103,18 +103,20 @@ const SA_SCR = {
   }
 };
 function saEmpty(t, s) { return `<div class="sa-empty"><b>${t}</b><span>${s}</span></div>`; }
-function streamApp(k) {
+function streamMini(T) {
+  const np = UI.np;
+  {
+    const s = np.id ? song(np.id) : null, title = s ? s.title : np.t, who = s ? S.p.alias + saFeat(s) : np.a, dur = s ? saDur(s.id) : 150 + (hashN(np.t) % 80);
+    const el = np.paused ? np.el : np.el + (Date.now() - np.t0) / 1000, pos = el % dur;
+    return `<div class="sa-mini" style="--ac:${T.ac}">${s ? coverSVG(s, 36) : npcCover(np, 36)}<span class="sa-t"><b>${esc(title)}</b><small>${esc(who)}</small></span><button data-a="${np.paused ? 'saResume' : 'saPause'}" aria-label="${np.paused ? 'Продолжить' : 'Пауза'}">${np.paused ? '▶' : '❚❚'}</button><button data-a="saStop" aria-label="Закрыть плеер">✕</button><i style="animation-duration:${dur}s;animation-delay:-${pos.toFixed(1)}s;animation-play-state:${np.paused ? 'paused' : 'running'}"></i></div>`;
+  }
+}
+function streamApp(k, full) {
   const T = SA[k];
   if (!UI.sa || UI.sa.app !== k) UI.sa = { app: k, tab: 'home', back: [] };
   const scr = UI.sa.tab;
-  const np = UI.np;
-  let mini = '';
-  if (np) {
-    const s = np.id ? song(np.id) : null, title = s ? s.title : np.t, who = s ? S.p.alias + saFeat(s) : np.a, dur = s ? saDur(s.id) : 150 + (hashN(np.t) % 80);
-    const el = np.paused ? np.el : np.el + (Date.now() - np.t0) / 1000, pos = el % dur;
-    mini = `<div class="sa-mini" style="--ac:${T.ac}">${s ? coverSVG(s, 36) : npcCover(np, 36)}<span class="sa-t"><b>${esc(title)}</b><small>${esc(who)}</small></span><button data-a="${np.paused ? 'saResume' : 'saPause'}" aria-label="${np.paused ? 'Продолжить' : 'Пауза'}">${np.paused ? '▶' : '❚❚'}</button><button data-a="saStop" aria-label="Закрыть плеер">✕</button><i style="animation-duration:${dur}s;animation-delay:-${pos.toFixed(1)}s;animation-play-state:${np.paused ? 'paused' : 'running'}"></i></div>`;
-  }
-  return `<div class="sa sa-${k}" style="background:${T.bg};--ac:${T.ac}"><div class="sa-top"><button data-a="${UI.sa.back.length ? 'saBack' : 'phoneapp'}" data-v="home" aria-label="Назад">‹</button><b style="color:${T.ac}">${T.n}</b><span class="note">имитация</span></div>
+  const mini = UI.np ? streamMini(T) : '';
+  return `<div class="sa sa-${k}" style="background:${T.bg};--ac:${T.ac}"><div class="sa-top"><button data-a="${UI.sa.back.length ? 'saBack' : full ? 'appClose' : 'phoneapp'}" data-v="home" aria-label="Назад">‹</button><b style="color:${T.ac}">${T.n}</b><span class="note">имитация</span></div>
     <div class="sa-body">${SA_SCR[scr](k, T)}</div>${mini}
     <nav class="sa-nav">${T.tabs.map(([t, n]) => `<button class="${scr === t || (t === 'artist' && scr === 'album') ? 'on' : ''}" data-a="saTab" data-k="${k}" data-v="${t}" style="${scr === t ? `color:${T.ac}` : ''}">${n}</button>`).join('')}</nav></div>`;
 }

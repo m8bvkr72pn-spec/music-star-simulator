@@ -275,7 +275,7 @@ ACT2.video = d => {
   const s = song(d.id), V = D.VIDEOS[+d.t - 1];
   if (!useEnergy(20)) return;
   if (!spend(V.cost, `Клип на «${s.title}»`)) { S.energy += 20; return; }
-  s.video = V.id; s.ps.yt *= 1 + V.id * .2; const sum = Object.values(s.ps).reduce((a, b) => a + b, 0); for (const k in s.ps) s.ps[k] /= sum;
+  s.video = V.id; s.vday = S.day; s.ps.yt *= 1 + V.id * .2; const sum = Object.values(s.ps).reduce((a, b) => a + b, 0); for (const k in s.ps) s.ps[k] /= sum;
   s.boost = Math.max(s.boost, 1 + V.id * .3); S.foll.yt += 50 + s.tot * .001 * V.id; S.hype = clamp(S.hype + V.id * 3, 0, 100);
   news(`Вышел клип на «${s.title}» (${V.n.toLowerCase()}).`, 'me');
   closeModal(); toast('Клип снят и опубликован на YouTube', 'g'); after(); ACT2.song({ id: s.id });
@@ -298,7 +298,7 @@ VIEWS.platforms = () => {
     const tot = rs.reduce((a, s) => a + s.str[t], 0), today = rs.reduce((a, s) => a + s.daily * s.ps[t], 0);
     const rev = tot * P.rate * cuts();
     const label = t === 'yt' ? 'Просмотры' : t === 'tt' ? 'Прослушивания в видео' : 'Прослушивания';
-    body = `<div class="card" style="border-color:${P.col}55;background:linear-gradient(135deg,${P.col}1f,#111119 60%)"><div class="row between"><div class="row"><div class="ph" style="background:${P.col};color:#000;width:52px;height:52px;border-radius:14px;font-size:16px">${P.n.slice(0, 2)}</div><div><h2>${P.n}</h2><p class="small mut">Внутриигровая имитация сервиса · ${t === 'sp' ? 'Spotify for Artists' : 'кабинет артиста'}</p></div></div><div class="row"><span class="tag">ставка ≈ ${P.rate.toFixed(3).replace('.', ',')} ₴ за прослушивание</span>${SA[t] ? `<button class="btn sm pri" data-a="phoneapp" data-v="${t}">Открыть в телефоне</button>` : ''}</div></div>
+    body = `<div class="card" style="border-color:${P.col}55;background:linear-gradient(135deg,${P.col}1f,#111119 60%)"><div class="row between"><div class="row"><div class="ph" style="background:${P.col};color:#000;width:52px;height:52px;border-radius:14px;font-size:16px">${P.n.slice(0, 2)}</div><div><h2>${P.n}</h2><p class="small mut">Внутриигровая имитация сервиса · ${t === 'sp' ? 'Spotify for Artists' : 'кабинет артиста'}</p></div></div><div class="row"><span class="tag">ставка ≈ ${P.rate.toFixed(3).replace('.', ',')} ₴ за прослушивание</span>${SA[t] ? `<button class="btn sm pri" data-a="appOpen" data-v="${t}">Открыть приложение</button>` : ''}</div></div>
     <div class="grid g4" style="margin-top:14px">${kpi(label, short(tot))}${kpi('Сегодня', short(today))}${kpi('Слушатели в месяц', short(S.ml * P.share * 1.1))}${kpi('Доход (после комиссий)', smoney(rev), '', 'grn')}</div></div>
     <div class="card" style="margin-top:14px"><h3>Твои треки на ${P.n}</h3>${rs.length ? `<div class="scroll"><table class="stack"><thead><tr><th>Трек</th><th>${label}</th><th>Сегодня</th><th>${t === 'yt' || t === 'tt' ? 'Лайки' : 'Плейлисты'}</th><th>Комментарии</th><th>Доход</th></tr></thead><tbody>${rs.map(s => `<tr><td><a href="#" data-a="song" data-id="${s.id}" style="color:var(--ink);font-weight:700">${esc(s.title)}</a></td><td>${short(s.str[t])}</td><td>+${short(s.daily * s.ps[t])}</td><td>${short(s.str[t] * (t === 'yt' || t === 'tt' ? .04 : .004 * s.q / 60))}</td><td>${short(s.str[t] * .0007)}</td><td>${smoney(s.str[t] * P.rate * cuts())}</td></tr>`).join('')}</tbody></table></div>` : empty('Нет релизов', 'Выпусти трек, чтобы увидеть статистику')}</div>
     <div class="card" style="margin-top:14px"><h3>География слушателей</h3>${Object.entries(D.REG).map(([k, n]) => hbar(n, S.fanGeo[k] * 100, Math.round(S.fanGeo[k] * 100) + '%', P.col)).join('')}<p class="note" style="margin-top:8px">${S.contract ? `Лейбл забирает ${Math.round(S.contract.share * 100)}% роялти.` : 'Дистрибьютор забирает 10% роялти.'}</p></div>`;
@@ -342,7 +342,7 @@ VIEWS.social = () => {
   return `<div class="sec-h"><div><h1>Соцсети</h1><p>Публикуй контент, выпускай тизеры и сниппеты, общайся с фанатами. Вирусное видео может внезапно взорвать трек.</p></div><div class="row">${Object.entries(SOC).map(([k, n]) => `<span class="tag">${n}: ${short(S.foll[k])}</span>`).join('')}</div></div>
   ${tabs('soc', Object.entries(SOC))}
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))">
-  <div class="card glow" style="border-color:${SOC_COL[t]}55"><div class="row between"><h2>${SOC[t]}</h2><b class="disp">${short(S.foll[t])} <span class="small mut">подписчиков</span></b></div>
+  <div class="card glow" style="border-color:${SOC_COL[t]}55"><div class="row between"><div class="row"><h2>${SOC[t]}</h2><button class="btn sm pri" data-a="appOpen" data-v="${t}">Открыть приложение</button></div><b class="disp">${short(S.foll[t])} <span class="small mut">подписчиков</span></b></div>
     <div class="fgrid" style="margin-top:12px"><label class="f">Трек для сниппета, тизера или рекламы${sel('sf', 'song', [['', 'Без трека']].concat(songs.map(s => [s.id, `${s.title} (${s.st === 'rel' ? 'вышел' : s.st === 'sched' ? 'запланирован' : 'черновик'})`])), UI.sf.song)}</label>
     <label class="f">Бюджет рекламы, ₴<input id="sf-budget" type="number" min="500" step="500" data-f="sf.budget" value="${UI.sf.budget}"></label></div>
     <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));margin-top:12px">${POSTS[t].map(([k, n, e]) => `<button class="btn" data-a="post" data-t="${k}">${n} · ${e}</button>`).join('')}<button class="btn blu" data-a="post" data-t="ad">Рекламная кампания</button></div>
@@ -442,7 +442,7 @@ function tickPosts() {
 }
 function pushPost(plat, kind, text, views, gain, viral, earned, cms = []) {
   if (S.vh && S.vh[plat]) S.vh[plat][S.vh[plat].length - 1] = (S.vh[plat][S.vh[plat].length - 1] || 0) + Math.round(views);
-  S.posts.unshift({ v0: Math.round(views), dv: 0, grow: false, h: [Math.round(views)], plat, kind, text, views: Math.round(views), likes: Math.round(views * R(.05, .12)), com: Math.round(views * R(.003, .01)), gain: Math.round(gain), viral, money: earned, cms, day: S.day });
+  S.posts.unshift({ id: uid(), v0: Math.round(views), dv: 0, grow: false, h: [Math.round(views)], plat, kind, text, views: Math.round(views), likes: Math.round(views * R(.05, .12)), com: Math.round(views * R(.003, .01)), gain: Math.round(gain), viral, money: earned, cms, day: S.day });
   if (S.posts.length > 80) S.posts.length = 80;
 }
 
@@ -684,12 +684,13 @@ VIEWS.phone = () => {
   let scr;
   if (a === 'home') scr = `<div style="text-align:center;padding-top:10px"><div class="disp" style="font-size:44px">${String(9 + S.day % 12).padStart(2, '0')}:${String(S.day * 7 % 60).padStart(2, '0')}</div><div class="small mut">${WD[x.getDay()]}, ${dshort(S.day)}</div></div><div class="apps">${APPS.map(([k, n, c, t]) => `<button class="app" data-a="phoneapp" data-v="${k}"><i style="background:${c}">${k === 'cal' ? x.getDate() : t}${k === 'msg' && S.offers.length ? `<b>${S.offers.length}</b>` : ''}</i>${n}</button>`).join('')}</div>`;
   else if (SA[a]) scr = streamApp(a);
+  else if (SO[a]) scr = socialApp(a);
   else scr = `<div class="papp"><div class="hd"><button class="btn sm" data-a="phoneapp" data-v="home" aria-label="Назад">‹</button><b>${APPS.find(z => z[0] === a)[1]}</b></div>${PHONE_APPS[a]()}</div>`;
   return `<div class="sec-h"><div><h1>Телефон</h1><p>Сообщения с предложениями, банк, календарь и все музыкальные приложения в одном месте.</p></div></div>
   <div class="phone"><div class="notch"></div><div class="sb"><span>${String(9 + S.day % 12).padStart(2, '0')}:${String(S.day * 7 % 60).padStart(2, '0')}</span><span>5G · ${Math.round(S.energy)}%</span></div><div class="scr">${scr}</div></div>`;
 };
 ACT2.phoneapp = d => {
-  const map = { ig: ['social', 'soc', 'ig'], tt: ['social', 'soc', 'tt'], tg: ['social', 'soc', 'tg'], yt: ['social', 'soc', 'yt'], charts: ['platforms', 'plat', 'charts'], newsapp: ['news'], tw: ['twitch'] };
+  const map = { charts: ['platforms', 'plat', 'charts'], newsapp: ['news'], tw: ['twitch'] };
   if (map[d.v]) { const [v, k, t] = map[d.v]; if (k) UI.tab[k] = t; return go(v); }
   UI.phone = d.v; if (VIEW !== 'phone') go('phone'); else render();
 };

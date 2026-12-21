@@ -10,7 +10,7 @@ const HAIRC = ['#141414', '#3b2414', '#7a4a1d', '#d6b46a', '#e5e5e5', '#a855f7',
 const TOPC = ['#a855f7', '#3b82f6', '#ec4899', '#111827', '#f8fafc', '#10b981', '#f59e0b', '#ef4444'];
 const HAIRS = ['Короткие', 'Ёжик', 'Кудри', 'Длинные', 'Дреды', 'Лысый', 'Пучок'];
 const ACCS = ['Нет', 'Очки', 'Цепь', 'Кепка', 'Серьга'];
-const NAV = [['home', 'Главная'], ['studio', 'Студия'], ['artists', 'Артисты'], ['releases', 'Релизы'], ['platforms', 'Платформы'], ['social', 'Соцсети'], ['concerts', 'Концерты'], ['tours', 'Туры'], ['label', 'Лейбл'], ['twitch', 'Twitch'], ['work', 'Работа'], ['shop', 'Магазин'], ['phone', 'Телефон'], ['news', 'Новости']];
+const NAV = [['home', 'Главная'], ['studio', 'Студия'], ['artists', 'Артисты'], ['releases', 'Релизы'], ['platforms', 'Платформы'], ['social', 'Соцсети'], ['concerts', 'Концерты'], ['tours', 'Туры'], ['label', 'Лейбл'], ['twitch', 'Twitch'], ['work', 'Работа'], ['apps', 'Приложения'], ['shop', 'Магазин'], ['phone', 'Телефон'], ['news', 'Новости']];
 const IC = {
   home: 'M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1z',
   studio: 'M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v4M8 22h8',
@@ -27,6 +27,7 @@ const IC = {
   more: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
   twitch: 'M4 3h17v11l-5 5h-4l-3 3H6v-3H3V6zM11 8v5M16 8v5',
   work: 'M12 6V4M9 2h6M5 9h14v11H5zM5 14h14M10 14v2h4v-2',
+  apps: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM17 14v6M14 17h6',
   star: 'M12 2l3 7h7l-5.5 4.5 2 7.5-6.5-4.5L5.5 21l2-7.5L2 9h7z'
 };
 const icon = (k, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${IC[k]}"/></svg>`;
@@ -287,7 +288,7 @@ function advance(n) {
 function render() {
   const app = $('#app');
   if (!S) { app.innerHTML = renderCreate(); return; }
-  const y = window.scrollY;
+  const y = window.scrollY, ovEl = $('#ov'), ovS = ovEl ? ovEl.scrollTop : 0, ph = $('.phone .scr'), phS = ph ? ph.scrollTop : 0;
   const offers = S.offers.length;
   const nav = NAV.map(([k, n]) => `<button class="nav ${VIEW === k ? 'on' : ''}" data-a="go" data-v="${k}">${icon(k)}<span>${n}</span>${k === 'phone' && offers ? `<span class="dot">${offers}</span>` : ''}</button>`).join('');
   const x = dateOf(S.day);
@@ -299,7 +300,12 @@ function render() {
   <div class="skip"><button class="btn pri" data-a="skip" data-n="1">Пропустить день</button><button class="btn" data-a="skip" data-n="7">+7 дней</button><button class="btn" data-a="skip" data-n="30">+30 дней</button></div></header>
   <main class="wrap" id="view">${VIEWS[VIEW]()}</main></div>
   <nav class="mnav">${[['home', 'Главная'], ['studio', 'Студия'], ['releases', 'Релизы'], ['concerts', 'Концерты']].map(([k, n]) => `<button class="${VIEW === k ? 'on' : ''}" data-a="go" data-v="${k}">${icon(k)}${n}</button>`).join('')}<button data-a="more" class="${['home', 'studio', 'releases', 'concerts'].includes(VIEW) ? '' : 'on'}">${icon('more')}Ещё${offers ? ` (${offers})` : ''}</button></nav>
-  <div class="more" id="more" data-a="moreclose"><div class="sheet">${NAV.filter(n => !['home', 'studio', 'releases', 'concerts'].includes(n[0])).map(([k, n]) => `<button class="nav ${VIEW === k ? 'on' : ''}" data-a="go" data-v="${k}">${icon(k)}<span>${n}</span></button>`).join('')}</div></div>`;
+  <div class="more" id="more" data-a="moreclose"><div class="sheet">${NAV.filter(n => !['home', 'studio', 'releases', 'concerts'].includes(n[0])).map(([k, n]) => `<button class="nav ${VIEW === k ? 'on' : ''}" data-a="go" data-v="${k}">${icon(k)}<span>${n}</span></button>`).join('')}</div></div>${appOverlay()}`;
+  document.body.classList.toggle('ovopen', !!UI.ov);
+  const k1 = ovKey(), pk = VIEW === 'phone' ? [UI.phone, UI.sa && UI.sa.tab, UI.saSong, UI.saAlb, UI.so && UI.so.tab, UI.soPost].join('|') : '';
+  if (ovEl && UI.ov && k1 === UI._ovk) $('#ov').scrollTop = ovS;
+  if (ph && pk && pk === UI._pk && $('.phone .scr')) $('.phone .scr').scrollTop = phS;
+  UI._ovk = k1; UI._pk = pk;
   window.scrollTo(0, y);
 }
 function go(v) { VIEW = v; window.scrollTo(0, 0); render(); }
@@ -375,7 +381,7 @@ document.addEventListener('input', e => {
   }
   if (el.dataset.f) { const [form, key] = el.dataset.f.split('.'); UI[form][key] = el.type === 'checkbox' ? el.checked : el.value; if (FORM_UPD[form]) FORM_UPD[form](key); }
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && modalOpen() && !(S && (S.pending.length || S.battle))) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && UI.ov && !modalOpen()) { UI.ov = null; render(); return; } if (e.key === 'Escape' && modalOpen() && !(S && (S.pending.length || S.battle))) closeModal(); });
 
 /* ---------- запуск ---------- */
 function boot(hot) {
