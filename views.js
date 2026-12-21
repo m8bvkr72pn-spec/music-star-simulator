@@ -323,7 +323,7 @@ const SOC = { ig: 'Instagram', tt: 'TikTok', tg: 'Telegram', yt: 'YouTube' };
 const SOC_COL = { ig: '#e1306c', tt: '#25f4ee', tg: '#2aabee', yt: '#ff0033' };
 const POSTS = {
   ig: [['photo', 'Опубликовать фото', 5], ['snippet', 'Сниппет в Reels', 10], ['teaser', 'Тизер релиза в сторис', 5], ['live', 'Прямой эфир', 15], ['reply', 'Ответить фанатам', 5]],
-  tt: [['snippet', 'Сниппет трека', 10], ['challenge', 'Запустить челлендж (3 000 ₴)', 15], ['teaser', 'Тизер релиза', 5], ['live', 'Прямой эфир', 15]],
+  tt: [['snippet', 'Сниппет трека', 10], ['challenge', 'Челлендж (3 000 ₴)', 15], ['teaser', 'Тизер релиза', 5], ['live', 'Прямой эфир', 15]],
   tg: [['tgpost', 'Пост в канал', 3], ['teaser', 'Анонс релиза', 3], ['reply', 'Чат с фанатами', 5]],
   yt: [['vlog', 'Видео-влог', 20], ['snippet', 'Сниппет в Shorts', 10], ['teaser', 'Тизер релиза', 5], ['live', 'Прямой эфир', 15]]
 };
@@ -347,11 +347,13 @@ VIEWS.social = () => {
     <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));margin-top:12px">${POSTS[t].map(([k, n, e]) => `<button class="btn" data-a="post" data-t="${k}">${n} · ${e}</button>`).join('')}<button class="btn blu" data-a="post" data-t="ad">Рекламная кампания</button></div>
     <p class="note" style="margin-top:10px">Цифры после названия — затраты энергии. Сниппеты в TikTok вирусятся чаще всего. Тизеры к черновикам и запланированным трекам добавляют пре-сейвы.</p>
   </div>
-  <div class="card"><h3>Лента ${SOC[t]}</h3>${posts.length ? `<div class="feed list">${posts.map(postHTML).join('')}</div>` : empty('Публикаций нет', 'Сделай первый пост')}</div></div>`;
+  <div class="card"><div class="row between"><h3>Просмотры по дням</h3><span class="tag g">сегодня +${short((S.vh && S.vh[t] && S.vh[t].slice(-1)[0]) || 0)}</span></div>${lineChart(((S.vh && S.vh[t]) || []).slice(-30), SOC_COL[t], 110)}<p class="note" style="margin:6px 0 14px">Публикации продолжают набирать просмотры несколько дней: ${{ tt: 'в TikTok — до 3 недель, ролик может выстрелить позже', yt: 'на YouTube — дольше всех, до месяца', ig: 'в Instagram — около недели', tg: 'в Telegram — 2–3 дня' }[t]}.</p>
+  <h3>Лента ${SOC[t]}</h3>${posts.length ? `<div class="feed list">${posts.map(postHTML).join('')}</div>` : empty('Публикаций нет', 'Сделай первый пост')}</div></div>`;
 };
 function postHTML(p) {
-  return `<div class="post"><div class="row between"><div class="row">${avatarSVG(S.p.av, 36)}<div><b>${esc(S.p.alias)}</b><div class="note">${dstr(p.day)}${p.viral ? ' · <span class="pnk">ВИРУСНОЕ</span>' : ''}</div></div></div><span class="tag">${p.kind}</span></div>
-  <p style="margin:8px 0">${esc(p.text)}</p><div class="row small mut" style="gap:14px"><span>${short(p.views)} просмотров</span><span>${short(p.likes)} лайков</span><span>${short(p.com)} комментариев</span>${p.gain ? `<span class="grn">+${short(p.gain)} подписчиков</span>` : ''}${p.money ? `<span class="grn">+${money(p.money)}</span>` : ''}</div>
+  return `<div class="post"><div class="row between"><div class="row">${avatarSVG(S.p.av, 36)}<div><b>${esc(S.p.alias)}</b><div class="note">${dstr(p.day)}${p.viral ? ' · <span class="pnk">ВИРУСНОЕ</span>' : ''}${p.grow && S.day - p.day < POST_LIFE[p.plat] ? ' · <span class="cy">набирает просмотры</span>' : ''}</div></div></div><span class="tag">${p.kind}</span></div>
+  <p style="margin:8px 0">${esc(p.text)}</p><div class="row small mut" style="gap:14px"><span>${short(p.views)} просмотров</span>${p.dv > 0 ? `<span class="grn">+${short(p.dv)} за день</span>` : ''}<span>${short(p.likes)} лайков</span><span>${short(p.com)} комментариев</span>${p.gain ? `<span class="grn">+${short(p.gain)} подписчиков</span>` : ''}${p.money ? `<span class="grn">+${money(p.money)}</span>` : ''}</div>
+  ${p.h && p.h.length > 2 ? `<div style="max-width:260px;margin-top:6px">${lineChart(p.h, SOC_COL[p.plat], 40)}</div>` : ''}
   ${p.cms.map(([h, c]) => `<div class="cm ${h ? 'hate' : ''}">${esc(c)}</div>`).join('')}</div>`;
 }
 ACT2.post = d => {
@@ -403,12 +405,43 @@ ACT2.post = d => {
   if (s && s.st === 'rel' && ['snippet', 'challenge'].includes(type)) s.mom += views * .0008;
   const hateK = .12 + (S.rep < 30 ? .1 : 0) + (S.hype > 50 ? .08 : 0);
   pushPost(plat, kind, txt, views, gain, viral, earned, genComments(viral ? 4 : RI(1, 3), hateK));
+  S.posts[0].grow = !['live', 'reply'].includes(type); S.posts[0].song = s ? s.id : null; S.posts[0].t = type;
   S.lastPost = S.day; S.stats.posts++;
   toast(viral ? `ВИРУСНОЕ ВИДЕО! ${short(views)} просмотров, +${short(gain)} подписчиков` : `Опубликовано: ${short(views)} просмотров, +${fmt(gain)} подписчиков`, viral ? 'y' : 'g');
   after();
 };
+const POST_LIFE = { tt: 21, yt: 30, ig: 8, tg: 4 };
+const POST_TAU = { tt: 4, yt: 7, ig: 2.5, tg: 1.5 }, POST_MULT = { tt: 3, yt: 4, ig: 1.8, tg: 1.3 };
+function tickPosts() {
+  S.vh = S.vh || { ig: [], tt: [], tg: [], yt: [] };
+  const today = { ig: 0, tt: 0, tg: 0, yt: 0 }, m = mods();
+  S.posts.forEach(p => {
+    if (p.v0 == null) { p.v0 = p.views; p.grow = !['Прямой эфир', 'Реклама', 'Ответить фанатам', 'Чат с фанатами'].includes(p.kind); p.h = [p.views]; }
+    p.dv = 0;
+    const age = S.day - p.day;
+    if (!p.grow || age < 1 || age > POST_LIFE[p.plat]) return;
+    let add = p.v0 * (POST_MULT[p.plat] - 1) / POST_TAU[p.plat] * Math.exp(-(age - 1) / POST_TAU[p.plat]) * R(.6, 1.4) * (1 + S.hype / 200);
+    if (!p.viral && ['tt', 'ig', 'yt'].includes(p.plat) && age <= 6 && ['snippet', 'challenge'].includes(p.t) && Math.random() < .012) {
+      const s = p.song ? song(p.song) : null, qf = s ? s.q / 60 : 1;
+      const ex = R(50000, 800000) * (1 + S.pop / 40) * qf;
+      add += ex; p.viral = true; p.v0 += ex / 3; S.flags.viral = true; S.hype = clamp(S.hype + 15, 0, 100);
+      if (s && s.st === 'rel') { s.viral = Math.max(s.viral, clamp(ex / 300000, 1.5, 6)); s.mom += ex * .001; }
+      news(`Пост ${S.p.alias} в ${SOC[p.plat]} от ${dshort(p.day)} внезапно завирусился: +${short(ex)} просмотров!`, 'good');
+    }
+    add = Math.round(add);
+    const k = add / Math.max(1, p.views);
+    p.views += add; p.likes = Math.round(p.likes * (1 + k)); p.com = Math.round(p.com * (1 + k)); p.dv = add;
+    const g = add * .002 * m.social / (1 + S.foll[p.plat] / 3e7);
+    S.foll[p.plat] += g; p.gain = Math.round((p.gain || 0) + g);
+    p.h = p.h || [p.views - add]; p.h.push(p.views); if (p.h.length > 31) p.h.shift();
+    today[p.plat] += add;
+    if (add > 0 && Math.random() < .15 && p.cms.length < 6) p.cms.push(...genComments(1, .15));
+  });
+  for (const k in today) { S.vh[k].push(today[k]); if (S.vh[k].length > 60) S.vh[k].shift(); }
+}
 function pushPost(plat, kind, text, views, gain, viral, earned, cms = []) {
-  S.posts.unshift({ plat, kind, text, views: Math.round(views), likes: Math.round(views * R(.05, .12)), com: Math.round(views * R(.003, .01)), gain: Math.round(gain), viral, money: earned, cms, day: S.day });
+  if (S.vh && S.vh[plat]) S.vh[plat][S.vh[plat].length - 1] = (S.vh[plat][S.vh[plat].length - 1] || 0) + Math.round(views);
+  S.posts.unshift({ v0: Math.round(views), dv: 0, grow: false, h: [Math.round(views)], plat, kind, text, views: Math.round(views), likes: Math.round(views * R(.05, .12)), com: Math.round(views * R(.003, .01)), gain: Math.round(gain), viral, money: earned, cms, day: S.day });
   if (S.posts.length > 80) S.posts.length = 80;
 }
 

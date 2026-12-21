@@ -57,7 +57,7 @@ button{cursor:pointer}
 .card{background:linear-gradient(180deg,var(--card),#111119);border:1px solid var(--line);border-radius:var(--r);padding:18px;position:relative;animation:rise .35s ease both}
 .card.glow{box-shadow:0 0 0 1px #a855f744,0 10px 40px #a855f71c}
 .card h3{margin-bottom:10px}
-.mut{color:var(--mut)}.dim{color:var(--dim)}.grn{color:var(--grn)}.red{color:var(--red)}.yel{color:var(--yel)}.vio{color:#c084fc}.pnk{color:var(--pink)}
+.mut{color:var(--mut)}.dim{color:var(--dim)}.grn{color:var(--grn)}.red{color:var(--red)}.yel{color:var(--yel)}.vio{color:#c084fc}.pnk{color:var(--pink)}.cy{color:var(--cy)}
 .small{font-size:13px}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .between{justify-content:space-between}
