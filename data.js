@@ -119,6 +119,8 @@ var DATA = (function () {
     ['dua', 'Dua Lipa', 'INT', 'Pop', 96, 28000000, 0.2, 86, 65, 'Танцевальный поп мирового уровня'],
     ['posty', 'Post Malone', 'INT', 'Pop', 95, 22000000, 0.22, 84, 55, 'Поп-рэп или рок']
   ].map(a => ({ id: a[0], n: a[1], sc: a[2], g: a[3], pop: a[4], fee: a[5], base: a[6], reqPop: a[7], reqRep: a[8], req: a[9] }));
+  // Вымышленный друг игрока
+  ARTISTS.unshift({ id: 'morty', n: 'Lil Morty', sc: 'FR', g: 'Trap', pop: 8, fee: 0, base: 1, reqPop: 0, reqRep: 0, req: 'Друг детства: всегда за и записывает фит бесплатно. Растёт вместе с тобой', friend: true });
 
   const BEATS = [
     { id: 'free', n: 'Бесплатный type beat с YouTube', cost: 0, q: 22, note: 'Риск: бит есть у тысяч артистов' },

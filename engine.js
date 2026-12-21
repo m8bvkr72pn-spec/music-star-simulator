@@ -123,7 +123,7 @@ function calcQuality(o) {
   const recQ = rec.id === 'home' ? homeQ() : rec.q;
   const sk = S.skills, gs = ['R&B', 'Pop', 'Hyperpop', 'Rock'].includes(o.g) ? sk.vocal * .55 + sk.lyrics * .25 + sk.stage * .2 : sk.lyrics * .5 + sk.vocal * .3 + sk.stage * .2;
   let q = beat.q * .22 + prod.q * .17 + recQ * .15 + mix.q * .13 + gs * .28 + 5 + mods().quality;
-  if (o.feat) { const A = artist(o.feat); q += 3 + (A.g === o.g ? 3 : 0); }
+  if (o.feat) { const A = artist(o.feat); q += 3 + (A.g === o.g ? 3 : 0) + (A.friend ? 3 : 0); }
   return clamp(q, 1, 99);
 }
 function studioCost(o) {
@@ -136,7 +136,7 @@ function songGeo(lang, featId) {
   const g = {};
   const fw = S.fans > 200 ? .45 : .15;
   for (const k in base) g[k] = base[k] * (1 - fw) + S.fanGeo[k] * fw;
-  if (featId) { const A = artist(featId), fg = LANG_GEO[REG_LANG[A.sc]]; for (const k in g) g[k] = g[k] * .7 + fg[k] * .3; }
+  if (featId) { const A = artist(featId), fg = LANG_GEO[A.friend ? lang : REG_LANG[A.sc]]; for (const k in g) g[k] = g[k] * .7 + fg[k] * .3; }
   const sum = Object.values(g).reduce((a, b) => a + b, 0);
   for (const k in g) g[k] /= sum;
   return g;
@@ -179,7 +179,7 @@ function releaseSong(s, promoId = 0, opts = {}) {
   const cov = D.COVERS.find(c => c.id === s.cover).f;
   const lab = S.contract ? labelOf(S.contract.label).promo * (S.contract.promoMul || 1) : 1;
   s.st = 'rel'; s.rel = S.day; s.geo = songGeo(s.lang, s.feat); s.ps = platShares(s.g, s.video);
-  s.mom = (6 + s.q * .45) * cov * Math.max(pr.f, s.promo || 1) * lab * (1 + Math.min(s.presave, 2)) * (1 + S.hype / 40) * (opts.leak ? 1.4 : 1);
+  s.mom = (6 + s.q * .45) * cov * Math.max(pr.f, s.promo || 1) * lab * (1 + Math.min(s.presave, 2)) * (1 + S.hype / 40) * (opts.leak ? 1.4 : 1) * (S.lift || 1);
   if (s.feat) { const A = artist(s.feat); s.mom *= 1 + A.pop / 120; S.auth = clamp(S.auth + A.pop / 30, 0, 100); }
   if (S.contract) S.contract.delivered++;
   s.boost = 1.3;
@@ -196,7 +196,7 @@ function releaseSong(s, promoId = 0, opts = {}) {
 /* ---------- симуляция трека за день ---------- */
 function simSong(s, m) {
   const a = S.day - s.rel, q = s.q, trend = S.trends[s.g] || 1;
-  const ceil = Math.pow(10, q / 17) * (1 + S.hype / 60) * trend;
+  const ceil = Math.pow(10, q / 17) * (1 + S.hype / 60) * trend * (s.ceilM || 1) * (S.lift || 1);
   const g = a < 45 ? .93 + q / 700 : .975 + q / 9000;
   s.mom *= g * R(.95, 1.05);
   if (s.mom > ceil) s.mom = s.mom * .9 + ceil * .1;
@@ -205,7 +205,7 @@ function simSong(s, m) {
     news(`Редакторы стриминга добавили «${s.title}» в крупный плейлист.`, 'good');
   }
   s.boost = 1 + (s.boost - 1) * .93;
-  s.viral = 1 + (s.viral - 1) * .9;
+  s.viral = 1 + (s.viral - 1) * (s.bo && S.day - s.bo < 30 ? .95 : .9);
   const fanPart = S.fans * .03 * (q / 60) * (Math.exp(-a / 12) + .08 * Math.exp(-a / 200));
   let featPart = 0;
   if (s.feat) { const A = artist(s.feat); featPart = Math.pow(10, A.pop / 13) * .01 * Math.exp(-a / 25) * (.5 + q / 100); }
@@ -234,7 +234,7 @@ function demand(vid, price, ad, tour, day, skip) {
   const local = (S.fans * .15 + S.ml * .01) * S.fanGeo[c.r] * Math.sqrt(c.s / regSize);
   const casual = Math.pow(S.pop / 10, 3) * c.s * (.3 + S.fanGeo[c.r]) * .5;
   const walk = v.tier === 'bar' ? c.s * 15 : v.tier === 'club' ? c.s * 8 : 0;
-  let P = (local + casual + walk) * (1 + .35 * Math.log10(1 + ad / 1000)) * (1 + S.hype / 100) * m.demand * (tour ? 1.1 : 1);
+  let P = (local + casual + walk) * (1 + .35 * Math.log10(1 + ad / 1000)) * (1 + S.hype / 100) * m.demand * (tour ? 1.1 : 1) * (1 + ((S.lift || 1) - 1) * .5);
   if (isUA() && c.r === 'RU') P *= .5;
   const near = S.concerts.filter(x => x.city === c.id && x.st !== 'cancel' && x.id !== skip && Math.abs(x.day - (day ?? S.day)) < 60).length;
   P /= 1 + near * .7;
@@ -355,6 +355,7 @@ function tick() {
   const m = mods();
   S.energy = Math.min(maxEnergy(), S.energy + 35 + (S.shop.house ? 5 : 0));
   if (S.vacation > 0) S.vacation--;
+  syncFriend();
   if (S.day % 365 === 0) { S.p.age++; news(`У ${S.p.alias} день рождения: ${S.p.age}!`, 'me'); }
   // тренды жанров
   D.GENRES.forEach(g => { S.trends[g] = clamp(S.trends[g] * R(.985, 1.016), .6, 1.6); });
@@ -362,6 +363,12 @@ function tick() {
   // релизы
   S.songs.filter(s => s.st === 'sched' && s.rel <= S.day).forEach(s => { s.st = 'draft'; releaseSong(s, s.promoId || 0); });
   S.albums.filter(a => a.st === 'sched' && a.rel <= S.day).forEach(releaseAlbum);
+  // шанс прорыва: один бросок в день на всю карьеру
+  const cand = released().filter(x => !x.bo && x.q >= 35 && S.day - x.rel >= 1 && S.day - x.rel < 150);
+  if (cand.length && (S.breakouts || 0) < 3 && Math.random() < (S.breakouts ? .004 : .011) * (1 + S.hype / 80) * Math.min(1.5, .7 + cand.length * .1)) {
+    let w = cand.reduce((t, x) => t + x.q * x.q, 0) * Math.random();
+    breakout(cand.find(x => (w -= x.q * x.q) <= 0) || cand[0]);
+  }
   // стриминг
   let tot = 0, rev = 0, nf = 0;
   const geoGain = { UA: 0, RU: 0, EU: 0, US: 0, AS: 0 };
@@ -561,7 +568,7 @@ function genOffers(m) {
   if (p >= 6 && Math.random() < .04 * k) offer('ad', { brand: pick(D.BRANDS), pay: Math.max(500, Math.round(Math.pow(10, p / 22) * R(40, 90) / 100) * 100), plat: pick(['ig', 'tt', 'yt', 'tg']) });
   if (p >= 18 && Math.random() < .03 * k) offer('paidfeat', { who: pick([...D.NPC.UA, ...D.NPC.GL, ...D.NPC.RU]), pay: Math.round(Math.pow(10, p / 20) * R(60, 140) / 100) * 100 + 2000 });
   if (p >= 10 && Math.random() < .015 * k) {
-    const el = D.ARTISTS.filter(a => a.reqPop <= p + 4 && a.reqPop >= p - 25 && !(S.feats[a.id] > 0));
+    const el = D.ARTISTS.filter(a => a.reqPop <= p + 4 && a.reqPop >= p - 25 && !a.friend && !(S.feats[a.id] > 0));
     if (el.length) { const A = pick(el); offer('collab', { a: A.id, disc: pick([0, .5, .5]) }); }
   }
   D.FESTIVALS.forEach(F => {
@@ -622,6 +629,7 @@ const ACH = [
   ['10k', '10 000 прослушиваний', 'Суммарно по всем релизам', () => totalStreams() >= 1e4],
   ['feat', 'Первый фит', 'Выпусти трек с приглашённым артистом', () => released().some(s => s.feat)],
   ['viral', 'Вирусный момент', 'Твой контент завирусился', () => S.flags.viral],
+  ['breakout', 'Прорыв', 'Трек внезапно выстрелил за один день', () => S.flags.breakout],
   ['1m', 'Первый миллион', '1 000 000 прослушиваний', () => totalStreams() >= 1e6],
   ['soldout', 'Первый солд-аут', 'Продай все билеты на концерт', () => S.stats.soldouts > 0],
   ['label', 'Контракт', 'Подпиши контракт с лейблом', () => S.flags.signed],
@@ -650,7 +658,22 @@ function save() {
   if (!S) return;
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { }
 }
+function breakout(s) {
+  const q = s.q;
+  s.bo = S.day; s.ceilM = R(5, 9);
+  s.viral = Math.max(s.viral, R(10, 25));
+  s.mom = Math.max(s.mom, Math.pow(10, q / 17) * s.ceilM * .4);
+  S.breakouts = (S.breakouts || 0) + 1; S.lift = 1 + S.breakouts * .4;
+  S.hype = 100; S.flags.viral = true; S.flags.breakout = true;
+  S.foll.tt += 2000 + s.tot * .02; S.foll.ig += 800 + s.tot * .01;
+  S.auth = clamp(S.auth + 5, 0, 100);
+  news(`ПРОРЫВ! Трек «${s.title}» за один день разлетелся по TikTok, плейлистам и пабликам. О ${S.p.alias} говорят все.`, 'good');
+  S.pending.push({ type: 'breakout', d: { id: s.id } });
+}
+function syncFriend() { const A = D.ARTISTS.find(a => a.friend); if (A && S) A.pop = Math.round(clamp(8 + S.pop * .6, 8, 70) * 10) / 10; }
 function migrate(x) {
+  x.breakouts = x.breakouts || 0; x.lift = x.lift || 1;
+  if (!x.flags.morty) { x.flags.morty = true; x.news.unshift({ day: x.day, text: 'Твой друг детства Lil Morty тоже читает рэп и готов записать с тобой фит бесплатно — загляни в «Артисты» → «Друзья».', type: 'me' }); }
   x.foll.tw = x.foll.tw || 0;
   x.skills.beat = x.skills.beat ?? 10;
   x.tw = x.tw || { subs: 0, streams: [], beats: [], earned: 0, last: -1, sold: 0, status: 0 };

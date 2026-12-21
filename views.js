@@ -1,7 +1,7 @@
 /* MUSIC STAR SIMULATOR — разделы игры */
 var VIEWS = {}, FORM_UPD = {}, ACT2 = {};
 const REQLANG = { alyona: 'ua', jerry: 'ua', cench: 'en', billie: 'en', dua: 'en', drake: 'en', kendrick: 'en', weeknd: 'en', travis: 'en', posty: 'en', yeat: 'en', carti: 'en', savage: 'en', ye: 'en' };
-const SC_N = { UA: 'Украина', RU: 'Российская и русскоязычная сцена', INT: 'Международные' };
+const SC_N = { FR: 'Друзья', UA: 'Украина', RU: 'Российская и русскоязычная сцена', INT: 'Международные' };
 function careerStage() { const p = S.pop; return p < 5 ? 'Начинающий артист' : p < 20 ? 'Локальная известность' : p < 40 ? 'Восходящая звезда' : p < 60 ? 'Звезда страны' : p < 80 ? 'Международный артист' : p < 95 ? 'Мировая звезда' : 'Глобальная суперзвезда'; }
 function after() { checkAch(); save(); render(); showPending(); }
 const sel = (f, k, opts, cur) => `<select id="${f}-${k}" data-f="${f}.${k}">${opts.map(([v, n, dis]) => `<option value="${esc(v)}" ${String(v) === String(cur) ? 'selected' : ''} ${dis ? 'disabled' : ''}>${n}</option>`).join('')}</select>`;
@@ -24,7 +24,7 @@ VIEWS.home = () => {
   const revT = S.rev.str + S.rev.con + S.rev.other || 1;
   const achN = Object.keys(S.ach).length;
   return `<div class="card hero glow">${avatarSVG(p.av, 128)}<div class="col">
-    <div class="row"><span class="tag v">${esc(p.genre)}</span><span class="tag">${esc(homeCity().n)}, ${esc(p.country)}</span><span class="tag">${p.age} лет</span><span class="tag b">${esc(con)}</span>${S.vacation ? '<span class="tag y">в отпуске</span>' : ''}</div>
+    <div class="row"><span class="tag v">${esc(p.genre)}</span><span class="tag">${esc(homeCity().n)}, ${esc(p.country)}</span><span class="tag">${p.age} лет</span><span class="tag b">${esc(con)}</span>${S.breakouts ? `<span class="tag p" title="Каждый прорыв навсегда усиливает старт релизов, охват и спрос на билеты">Прорывов: ${S.breakouts} · бонус ×${(S.lift || 1).toFixed(1)}</span>` : ''}${S.vacation ? '<span class="tag y">в отпуске</span>' : ''}</div>
     <h1>${esc(p.alias)}</h1><p class="mut">${esc(p.first)} ${esc(p.last)} · ${careerStage()}</p>
     <div class="row" style="margin-top:4px"><button class="btn pri" data-a="go" data-v="studio">Записать трек</button><button class="btn" data-a="go" data-v="social">Снять сниппет</button><button class="btn" data-a="go" data-v="concerts">Концерт</button>${S.offers.length ? `<button class="btn blu" data-a="phoneapp" data-v="msg">Предложения: ${S.offers.length}</button>` : ''}</div>
   </div></div>
@@ -150,15 +150,16 @@ ACT2.delYes = d => { S.songs = S.songs.filter(s => s.id !== d.id); S.albums.forE
 
 /* ======================= АРТИСТЫ ======================= */
 function featChance(A) {
+  if (A.friend) return 1;
   let ch = A.base * (1 + (S.pop - A.reqPop) / 40) * (.6 + S.rep / 100) * (.9 + S.auth / 200);
   if (A.g === S.p.genre) ch *= 1.15;
   return clamp(ch, .03, .95);
 }
 VIEWS.artists = () => {
-  const sc = curTab('art', 'UA');
+  const sc = curTab('art', 'FR');
   const list = D.ARTISTS.filter(a => a.sc === sc);
   return `<div class="sec-h"><div><h1>Артисты</h1><p>Приглашай исполнителей на фит. Популярность гостя усиливает трек, но топ-артисты соглашаются только на сильных и известных.</p></div><span class="tag">готовых куплетов: ${Object.values(S.feats).reduce((a, b) => a + b, 0)}</span></div>
-  ${tabs('art', [['UA', 'Украина'], ['RU', 'Русскоязычная сцена'], ['INT', 'Международные']])}
+  ${tabs('art', [['FR', 'Друзья'], ['UA', 'Украина'], ['RU', 'Русскоязычная сцена'], ['INT', 'Международные']])}
   ${sc === 'RU' && isUA() ? `<div class="card" style="margin-bottom:14px;border-color:#fbbf2455"><p class="small">Фит с артистом российской сцены вызовет негативную реакцию украинской аудитории: −репутация и часть фанатов. Скриптонит — казахстанский артист русскоязычной сцены.</p></div>` : ''}
   <div class="grid g3">${list.map(A => {
     const lock = S.pop < A.reqPop ? `Нужна популярность ${A.reqPop}` : S.rep < A.reqRep ? `Нужна репутация ${A.reqRep}` : '';
@@ -166,25 +167,26 @@ VIEWS.artists = () => {
     const ch = featChance(A);
     return `<div class="card acard"><div class="row">${artistPh(A)}<div style="flex:1"><h3 style="margin:0">${esc(A.n)}</h3><div class="row small" style="gap:6px;margin-top:6px"><span class="tag v">${esc(A.g)}</span><span class="tag">${SC_N[A.sc]}</span></div></div></div>
     ${hbar('Популярность', A.pop, A.pop)}
-    <div class="row between small"><span class="mut">Стоимость фита</span><b>${money(A.fee)}</b></div>
+    <div class="row between small"><span class="mut">Стоимость фита</span><b class="${A.fee ? '' : 'grn'}">${A.fee ? money(A.fee) : 'Бесплатно'}</b></div>
     <div class="row between small"><span class="mut">Шанс согласия</span><b class="${ch > .5 ? 'grn' : ch > .25 ? 'yel' : 'red'}">${lock ? '—' : Math.round(ch * 100) + '%'}</b></div>
-    <div class="small mut">Требования: популярность ${A.reqPop}+, репутация ${A.reqRep}+. ${esc(A.req)}.</div>
+    <div class="small mut">${A.friend ? esc(A.req) + '. Бонус дружеской химии: +3 к качеству трека.' : `Требования: популярность ${A.reqPop}+, репутация ${A.reqRep}+. ${esc(A.req)}.`}</div>
     ${S.feats[A.id] > 0 ? `<span class="tag g">Куплет готов: ${S.feats[A.id]}</span>` : ''}
-    <button class="btn ${lock || cd ? '' : 'pri'}" data-a="invite" data-id="${A.id}" ${lock || cd ? 'disabled' : ''}>${lock ? lock : cd ? 'Ответ через ' + (S.featCd[A.id] - S.day) + ' дн.' : 'Пригласить на фит'}</button></div>`;
+    <button class="btn ${lock || cd ? '' : 'pri'}" data-a="invite" data-id="${A.id}" ${lock || cd ? 'disabled' : ''}>${lock ? lock : cd ? (A.friend ? 'Пишет новый куплет: ' : 'Ответ через ') + (S.featCd[A.id] - S.day) + ' дн.' : A.friend ? 'Записать фит с другом бесплатно' : 'Пригласить на фит'}</button></div>`;
   }).join('')}</div>
-  <p class="note" style="margin-top:14px">Фото артистов — нейтральные заглушки. Популярность, стоимость фитов и шансы — игровые оценки, а не реальные данные.</p>`;
+  <p class="note" style="margin-top:14px">${sc === 'FR' ? 'Lil Morty — вымышленный персонаж игры, твой друг детства. ' : ''}Фото артистов — нейтральные заглушки. Популярность, стоимость фитов и шансы — игровые оценки, а не реальные данные.</p>`;
 };
 ACT2.invite = d => {
   const A = artist(d.id);
   if (S.money < A.fee) return toast(`Нужно ${money(A.fee)} на гонорар`, 'r');
   if (!useEnergy(10)) return;
+  if (A.friend) S.featCd[A.id] = S.day + 5;
   let ch = featChance(A); if (A.id === 'ye') ch *= R(0, 2);
   if (Math.random() < ch) {
     spend(A.fee, `Гонорар за фит: ${A.n}`);
     S.feats[A.id] = (S.feats[A.id] || 0) + 1;
     S.auth = clamp(S.auth + A.pop / 40, 0, 100);
     news(`${A.n} согласился записать куплет для ${S.p.alias}.`, 'good');
-    modal(`<h2>${esc(A.n)} согласен!</h2><div class="row" style="margin:12px 0">${artistPh(A, 72)}<p>Куплет записан и ждёт тебя в Студии. Гонорар ${money(A.fee)} оплачен.</p></div><div class="choices"><button class="btn pri" data-a="goStudioFeat" data-id="${A.id}">Записать трек с фитом</button><button class="btn" data-a="mclose">Позже</button></div>`);
+    modal(`<h2>${esc(A.n)} согласен!</h2><div class="row" style="margin:12px 0">${artistPh(A, 72)}<p>${A.friend ? 'Друг записал куплет бесплатно — «для своих денег не берём». Следующий куплет будет готов через 5 дней.' : `Куплет записан и ждёт тебя в Студии. Гонорар ${money(A.fee)} оплачен.`}</p></div><div class="choices"><button class="btn pri" data-a="goStudioFeat" data-id="${A.id}">Записать трек с фитом</button><button class="btn" data-a="mclose">Позже</button></div>`);
   } else {
     S.featCd[A.id] = S.day + 14;
     const why = pick(['Менеджер ответил: «Сейчас график забит»', 'Артист не услышал в тебе потенциала', 'Ответ: «Пока не тот уровень»', 'Команда артиста не ответила на письмо', 'Артист сосредоточен на своём альбоме']);
@@ -373,7 +375,7 @@ ACT2.post = d => {
   }
   if (type === 'challenge' && !spend(3000, 'Челлендж: оплата креаторам')) return;
   if (!useEnergy(def[2])) return;
-  const rate = { ig: .25, tt: .45, tg: .5, yt: .2 }[plat], disc = { ig: 30, tt: 400, tg: 0, yt: 80 }[plat] * (1 + S.pop / 20);
+  const rate = { ig: .25, tt: .45, tg: .5, yt: .2 }[plat], disc = { ig: 30, tt: 400, tg: 0, yt: 80 }[plat] * (1 + S.pop / 20) * (S.lift || 1);
   const qf = s ? s.q / 60 : 1;
   const mul = m.social * (type === 'challenge' ? 2.5 : 1) * (type === 'vlog' ? 1.5 : 1) * (type === 'reply' ? .4 : 1) * qf;
   const fv = S.foll[plat] * rate * R(.5, 1.3) * mul, dv = disc * R(.3, 1.7) * mul;
