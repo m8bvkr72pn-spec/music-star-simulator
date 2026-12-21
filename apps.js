@@ -16,7 +16,7 @@ function thumb(p, ratio, big) {
   return `<div class="so-th" style="aspect-ratio:${ratio};background:linear-gradient(160deg,hsl(${h} 60% 35%),hsl(${(h + 60) % 360} 70% 12%))">${s ? coverSVG(s, big ? 150 : 70) : `<span class="so-ic">${KIND_IC[p.t] || (p.kind === 'Реклама' ? '📣' : '✦')}</span>`}${big ? `<span class="so-cap">${esc(p.text)}</span>` : ''}</div>`;
 }
 const soStat = (ic, v) => `<span class="so-st"><i>${ic}</i>${v}</span>`;
-const soNew = k => k !== 'tg' ? `<button class="so-btn" data-a="soTab" data-v="create">${k === 'ig' ? '＋ Новая публикация' : '＋ Новое видео'}</button>` : `<button class="so-btn" data-a="appPost" data-v="${k}">${k === 'tt' || k === 'yt' ? '＋ Новое видео' : k === 'tg' ? 'Написать в канал' : '＋ Новая публикация'}</button>`;
+const soNew = k => k === 'tg' ? '' : k !== 'tg' ? `<button class="so-btn" data-a="soTab" data-v="create">${k === 'ig' ? '＋ Новая публикация' : '＋ Новое видео'}</button>` : `<button class="so-btn" data-a="appPost" data-v="${k}">${k === 'tt' || k === 'yt' ? '＋ Новое видео' : k === 'tg' ? 'Написать в канал' : '＋ Новая публикация'}</button>`;
 const soComments = p => p.cms.length ? p.cms.map(([hate, c], i) => `<div class="sa-cm"><b>${esc(TW_NICKS[(hashN(p.id) + i * 7) % TW_NICKS.length])}</b> ${esc(c)}</div>`).join('') : '<p class="small mut">Комментариев пока нет</p>';
 const soOpen = p => `data-a="soOpen" data-id="${p.id}"`;
 
@@ -40,7 +40,7 @@ const SO_SCR = {
     let last = -1;
     const msgs = ps.slice(0, 40).reverse().map(p => { const s = p.song ? song(p.song) : null, sep = p.day !== last ? `<div class="so-date">${dstr(p.day)}</div>` : ''; last = p.day;
       return `${sep}<button class="so-msg so-raw" ${soOpen(p)}><b style="color:${T.ac}">${esc(S.p.alias)}</b><span>${esc(p.text)}</span>${s ? `<div class="so-aud"><i style="background:${T.ac}">▶</i><span><b>${esc(s.title)}</b><small>${esc(S.p.alias)} · ${mmss(saDur(s.id))}</small></span></div>` : ''}<div class="so-react"><span>👍 ${short(p.likes)}</span>${p.likes > 30 ? `<span>🔥 ${short(p.likes * .3)}</span>` : ''}</div><small>👁 ${short(p.views)} · ${String(10 + hashN(p.id) % 12).padStart(2, '0')}:${String(hashN(p.id + 'm') % 60).padStart(2, '0')}</small></button>`; }).join('');
-    return `<div class="so-tghd">${avatarSVG(S.p.av, 40)}<div><b>${esc(S.p.alias)} | official</b><small>${fmt(S.foll.tg)} подписчиков</small></div></div><div class="so-tgbody">${msgs || saEmpty('В канале пока тихо', 'Напиши первый пост')}</div><div class="sa-pad">${soNew(k)}</div>`;
+    return `<div class="so-tghd">${avatarSVG(S.p.av, 40)}<div><b>${esc(S.p.alias)} | official</b><small>${fmt(S.foll.tg)} подписчиков</small></div></div><div class="so-tgbody">${msgs || saEmpty('В канале пока тихо', 'Напиши первый пост внизу')}</div>${tgComposer(T)}`;
   },
   shorts(k, T) {
     const ps = soPosts(k).filter(p => ['snippet', 'teaser'].includes(p.t));
@@ -124,6 +124,7 @@ VIEWS.apps = () => `<div class="sec-h"><div><h1>Приложения</h1><p>От
 const PC = {
   ig: { h: 'Новая публикация', types: [['photo', 'Публикация', 'Фото в ленту'], ['snippet', 'Reels', 'Короткое видео со сниппетом трека — вирусится чаще всего'], ['teaser', 'История', 'Тизер невыпущенного трека: даёт пре-сейвы'], ['live', 'Эфир', 'Прямой эфир: донаты и репутация'], ['reply', 'Ответы', 'Ответить фанатам в директе'], ['ad', 'Реклама', 'Платное продвижение аккаунта или трека']], cap: 'Подпись', go: 'Поделиться', ratio: t => t === 'snippet' || t === 'teaser' ? '9/16' : '1/1', tag: { teaser: 'История', snippet: 'Reels', live: 'LIVE' } },
   tt: { h: 'Новое видео', types: [['snippet', 'Видео', 'Ролик под звук твоего трека — главный шанс на вирусность'], ['challenge', 'Челлендж', 'Платишь креаторам 3 000 ₴ — шанс вирусности ×2,5'], ['teaser', 'Тизер', 'Анонс невыпущенного трека: даёт пре-сейвы'], ['live', 'LIVE', 'Прямой эфир с подарками от зрителей'], ['ad', 'Продвижение', 'Платное продвижение ролика или аккаунта']], cap: 'Описание и хэштеги', go: 'Опубликовать', ratio: () => '9/16', tag: { challenge: '#челлендж', teaser: 'Скоро', live: 'LIVE' } },
+  tg: { h: 'Сообщение', types: [['tgpost', 'Пост', 'Пост в канал'], ['teaser', 'Анонс', 'Анонс невыпущенного трека: даёт пре-сейвы'], ['reply', 'Чат', 'Пообщаться с фанатами в чате канала: +репутация'], ['ad', 'Реклама', 'Реклама канала в других каналах']], cap: 'Сообщение', go: 'Отправить', ratio: () => '1/1', tag: {} },
   yt: { h: 'Загрузить видео', types: [['vlog', 'Видео', 'Длинное видео: влог или закулисье. Монетизация с просмотров'], ['snippet', 'Shorts', 'Короткий ролик со сниппетом трека'], ['teaser', 'Тизер', 'Тизер невыпущенного трека: даёт пре-сейвы'], ['live', 'Трансляция', 'Прямой эфир с донатами'], ['ad', 'Реклама', 'Реклама канала или трека']], cap: 'Название видео', go: 'Опубликовать', ratio: t => t === 'snippet' ? '9/16' : '16/9', tag: { snippet: 'Shorts', teaser: 'Премьера скоро', live: 'В ЭФИРЕ' } }
 };
 const PC_FILTERS = [['Обычный', null], ['Неон', 285], ['Закат', 18], ['Океан', 205], ['Лес', 140], ['Ночь', 245]];
@@ -171,10 +172,28 @@ ACT2.pcPublish = () => {
   UI.sf.song = sf.song; UI.sf.budget = sf.budget;
   const p = S.posts[0];
   if (p && p !== first) {
-    if (c.cap && c.cap.trim() && !['live', 'reply'].includes(c.t)) p.text = c.cap.trim().slice(0, 150);
+    if (c.cap && c.cap.trim() && (k === 'tg' || !['live', 'reply'].includes(c.t))) p.text = c.cap.trim().slice(0, k === 'tg' ? 400 : 150);
     if (c.hue !== '') p.hue = +c.hue;
     if (!p.id) p.id = uid();
-    UI.pc = pcDef(k); UI.so.back = [['profile', null]]; UI.so.tab = 'post'; UI.soPost = p.id;
+    UI.pc = pcDef(k);
+    if (k === 'tg') { save(); render(); const sc = $('#ov') || $('.phone .scr'); if (sc) sc.scrollTop = sc.scrollHeight; return; }
+    UI.so.back = [['profile', null]]; UI.so.tab = 'post'; UI.soPost = p.id;
     save(); render();
   }
 };
+function tgComposer(T) {
+  const c = pcOf('tg'), def = POSTS.tg.find(x => x[0] === c.t), en = def ? def[2] : 0, songs = S.songs.filter(s => s.st !== 'deleted');
+  const opts = c.t === 'teaser' ? songs.filter(s => s.st !== 'rel') : songs;
+  if (c.song && !opts.some(s => s.id === c.song)) c.song = '';
+  const s = c.song ? song(c.song) : null, cost = c.t === 'ad' ? +c.budget || 0 : 0;
+  const ph = { tgpost: 'Сообщение…', teaser: s ? `«${s.title}» — скоро. Сохраняй заранее!` : 'Прикрепи невыпущенный трек', reply: 'Отвечаю на ваши вопросы и сообщения', ad: 'Текст рекламного поста' }[c.t];
+  const why = c.t === 'teaser' && !s ? 'Прикрепи невыпущенный трек' : c.t === 'ad' && cost < 500 ? 'Минимальный бюджет 500 ₴' : S.money < cost ? 'Не хватает денег' : c.t !== 'ad' && S.energy < en ? 'Не хватает энергии' : '';
+  return `<div class="so-tgin"><div class="sa-chips">${PC.tg.types.map(([t, n]) => `<button class="${c.t === t ? 'on' : ''}" data-a="pcType" data-v="${t}" style="${c.t === t ? `background:${T.ac}` : ''}">${n}</button>`).join('')}<span class="small mut" style="background:none;padding:6px 2px">${c.t === 'ad' ? 'бюджет' : 'энергия ' + en}</span></div>
+    ${s ? `<div class="so-aud so-att"><i style="background:${T.ac}">♫</i><span><b>${esc(s.title)}</b><small>${s.st === 'rel' ? 'аудио' : 'тизер трека'}</small></span><button data-a="tgDetach" aria-label="Открепить трек">✕</button></div>` : ''}
+    <div class="so-tgrow"><label class="so-clip" title="Прикрепить трек">📎${sel('pc', 'song', [['', c.t === 'teaser' && !opts.length ? 'Нет невыпущенных треков' : 'Без трека']].concat(opts.map(x => [x.id, x.title + (x.st === 'rel' ? '' : ' (не вышел)')])), c.song)}</label>
+      <textarea id="pc-cap" data-f="pc.cap" maxlength="400" rows="1" placeholder="${esc(ph)}">${esc(c.cap)}</textarea>
+      ${c.t === 'ad' ? `<input id="pc-budget" class="so-bud" type="number" min="500" step="500" data-f="pc.budget" value="${esc(c.budget)}" aria-label="Бюджет, ₴">` : ''}
+      <button class="so-send" data-a="pcPublish" ${why ? 'disabled' : ''} style="background:${T.ac}" aria-label="Отправить">➤</button></div>
+    ${why ? `<p class="small" style="color:#f43f5e;margin:4px 0 0">${why}</p>` : ''}</div>`;
+}
+ACT2.tgDetach = () => { UI.pc.song = ''; render(); };
