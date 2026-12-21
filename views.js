@@ -358,7 +358,7 @@ function postHTML(p) {
   ${p.cms.map(([h, c]) => `<div class="cm ${h ? 'hate' : ''}">${esc(c)}</div>`).join('')}</div>`;
 }
 ACT2.post = d => {
-  const plat = curTab('soc', 'ig'), type = d.t, m = mods();
+  const plat = d.plat || curTab('soc', 'ig'), type = d.t, m = mods();
   const s = UI.sf.song ? song(UI.sf.song) : null;
   const def = (POSTS[plat].find(x => x[0] === type) || [type, 'Реклама', 0]);
   const need = ['snippet', 'teaser', 'challenge'].includes(type);
