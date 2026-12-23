@@ -7,7 +7,7 @@ const SA = {
 };
 const SA_GREET = h => h < 12 ? 'Доброе утро' : h < 18 ? 'Добрый день' : 'Добрый вечер';
 const frac = (id, i) => ((hashN(id + ':' + i) % 10000) / 10000);
-const saDur = id => 120 + Math.round(frac(id, 'd') * 110);
+const saDur = id => { const so = S && S.songs.find(x => x.id === id); return so && so.dur ? so.dur : 120 + Math.round(frac(id, 'd') * 110); };
 const mmss = s => Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0');
 const saFeat = s => s.feat ? ' feat. ' + artist(s.feat).n : '';
 const saPlays = (s, k) => s.str[k] || 0;

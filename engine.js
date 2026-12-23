@@ -149,25 +149,29 @@ function platShares(g, video) {
   for (const k in ps) ps[k] /= sum;
   return ps;
 }
-function createSong(o) {
-  const cost = studioCost(o);
+const durF = s => { const t = s.dur || 180; return t < 120 ? 1.14 : t < 150 ? 1.08 : t <= 210 ? 1.03 : t <= 240 ? 1 : t <= 300 ? .92 : t <= 360 ? .84 : .76; };
+const durQ = t => t < 105 ? -4 : t < 130 ? -2 : t <= 300 ? 0 : t <= 360 ? 1 : 2;
+function createSong(o, ov = {}) {
+  const cost = ov.cost ?? studioCost(o), need = ov.en ?? 30;
   if (!o.title.trim()) { toast('Придумай название трека', 'r'); return null; }
   if (o.rec === 'home' && !homeQ()) { toast('Для домашней записи купи микрофон в Магазине', 'r'); return null; }
   if (o.rec === 'own' && !S.shop.ownstudio) { toast('У тебя пока нет своей студии', 'r'); return null; }
   if (o.feat && !(S.feats[o.feat] > 0)) { toast('Сначала договорись с артистом о фите', 'r'); return null; }
-  if (S.energy < 30) { toast('Запись отнимает 30 энергии — отдохни', 'r'); return null; }
+  if (S.energy < need) { toast(`Запись отнимает ${need} энергии — отдохни`, 'r'); return null; }
   const ownB = o.beat.startsWith('own_') ? S.tw.beats.find(b => 'own_' + b.id === o.beat) : null;
   if (o.beat.startsWith('own_') && (!ownB || ownB.excl)) { toast('Этот бит уже продан эксклюзивно', 'r'); return null; }
   if (!spend(cost, `Студия: «${o.title}»`)) return null;
-  useEnergy(30);
+  useEnergy(need);
   if (S.vouchers.prod && o.prod !== 'none') S.vouchers.prod = 0;
-  const q = clamp(calcQuality(o) + R(-7, 7), 1, 99);
+  const dur = clamp(Math.round(+o.dur || 180), 60, 420);
+  const q = clamp((ov.q ?? calcQuality(o) + R(-7, 7)) + durQ(dur), 1, 99);
   if (o.feat) S.feats[o.feat]--;
   const s = {
     id: uid(), title: o.title.trim().slice(0, 40), g: o.g, lang: o.lang, beat: o.beat, prod: o.prod, rec: o.rec, mix: o.mix, cover: o.cover, cs: +o.cs, hue: +o.hue,
     feat: o.feat || null, q: Math.round(q), st: 'draft', made: S.day, rel: null, promo: 0, mom: 0, boost: 1, viral: 1, video: 0, presave: 0,
-    str: { sp: 0, am: 0, sc: 0, ytm: 0, yt: 0, tt: 0 }, tot: 0, daily: 0, prev: 0, best: 0, hist: [], rev: 0, geo: null, ps: null, rank: {}, peak: {}, hit: false, cert: 0, alb: null, diss: o.diss || null
+    str: { sp: 0, am: 0, sc: 0, ytm: 0, yt: 0, tt: 0 }, tot: 0, daily: 0, prev: 0, best: 0, hist: [], rev: 0, geo: null, ps: null, rank: {}, peak: {}, hit: false, cert: 0, alb: null, diss: o.diss || null, dur, snips: ov.snips || null
   };
+  if (ov.presave) s.presave = Math.min(2, ov.presave);
   if (ownB) ownB.used = (ownB.used || 0) + 1;
   S.songs.unshift(s);
   addSkill('lyrics', .8); addSkill('vocal', .6);
@@ -211,7 +215,7 @@ function simSong(s, m) {
   let featPart = 0;
   if (s.feat) { const A = artist(s.feat); featPart = Math.pow(10, A.pop / 13) * .01 * Math.exp(-a / 25) * (.5 + q / 100); }
   const vid = s.video ? D.VIDEOS[s.video - 1].f : 1;
-  let d = (fanPart + s.mom + featPart) * s.boost * s.viral * vid * trend * R(.9, 1.1);
+  let d = (fanPart + s.mom + featPart) * s.boost * s.viral * vid * trend * durF(s) * R(.9, 1.1);
   d = Math.max(0, Math.round(d));
   let rev = 0;
   for (const k in s.ps) { const x = d * s.ps[k]; s.str[k] += x; rev += x * D.PLATFORMS[k].rate; }
@@ -358,6 +362,7 @@ function tick() {
   if (S.vacation > 0) S.vacation--;
   syncFriend();
   if (typeof tickWork === 'function') tickWork();
+  if (typeof tickSnips === 'function') tickSnips();
   if (S.day % 365 === 0) { S.p.age++; news(`У ${S.p.alias} день рождения: ${S.p.age}!`, 'me'); }
   // тренды жанров
   D.GENRES.forEach(g => { S.trends[g] = clamp(S.trends[g] * R(.985, 1.016), .6, 1.6); });
@@ -650,7 +655,7 @@ const ACH = [
 ];
 function checkAch() {
   ACH.forEach(([id, n]) => {
-    if (!S.ach[id]) { let ok = false; try { ok = ACH.find(a => a[0] === id)[3](); } catch (e) { ok = false; }
+    if (S.ach[id] == null) { let ok = false; try { ok = ACH.find(a => a[0] === id)[3](); } catch (e) { ok = false; }
       if (ok) { S.ach[id] = S.day; news(`Достижение получено: «${n}»`, 'ach'); toast(`Достижение: ${n}`, 'y'); } }
   });
 }
@@ -675,6 +680,7 @@ function breakout(s) {
 function syncFriend() { const A = D.ARTISTS.find(a => a.friend); if (A && S) A.pop = Math.round(clamp(8 + S.pop * .6, 8, 70) * 10) / 10; }
 function migrate(x) {
   x.startY = x.startY || 2027;
+  x.snips = x.snips || [];
   x.breakouts = x.breakouts || 0; x.lift = x.lift || 1;
   if (!x.flags.morty) { x.flags.morty = true; x.news.unshift({ day: x.day, text: 'Твой друг детства Lil Morty тоже читает рэп и готов записать с тобой фит бесплатно — загляни в «Артисты» → «Друзья».', type: 'me' }); }
   x.work = x.work || { job: null, shifts: {}, total: 0, earned: 0, last: -1, miss: 0, log: [] };

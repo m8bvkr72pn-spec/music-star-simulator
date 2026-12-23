@@ -76,13 +76,13 @@ ACT2.openmic = () => {
 };
 
 /* ======================= СТУДИЯ ======================= */
-function stDefaults() { return { title: '', g: S.p.genre, lang: isUA() ? 'ua' : 'en', beat: 'lease', prod: 'none', rec: S.shop.ownstudio ? 'own' : S.shop.mic ? 'home' : 'rent', mix: 'basic', cover: 'self', cs: 0, hue: 270, feat: '' }; }
+function stDefaults() { return { title: '', g: S.p.genre, lang: isUA() ? 'ua' : 'en', beat: 'lease', prod: 'none', rec: S.shop.ownstudio ? 'own' : S.shop.mic ? 'home' : 'rent', mix: 'basic', cover: 'self', cs: 0, hue: 270, feat: '', dur: 180 }; }
 function stPreview() {
-  const o = UI.st, q = calcQuality(o), cost = studioCost(o);
+  const o = UI.st, q = calcQuality(o) + durQ(+o.dur || 180), cost = studioCost(o);
   return `${coverSVG({ title: o.title || 'Новый трек', cs: o.cs, hue: o.hue, id: 'prev' }, 150)}
   <div class="col" style="flex:1;min-width:180px"><div class="kpi" style="padding:0"><div class="l">Ожидаемое качество</div><div class="v">${Math.round(Math.max(1, q - 7))}–${Math.round(Math.min(99, q + 7))}</div>${bar(q)}</div>
   <div class="kpi" style="padding:0"><div class="l">Стоимость записи</div><div class="v ${cost > S.money ? 'red' : ''}">${money(cost)}</div><div class="d mut">энергия: 30${S.vouchers.prod ? ' · скидка 50% на продюсера' : ''}</div></div>
-  <div class="note">Тренд жанра ${esc(o.g)}: ×${(S.trends[o.g] || 1).toFixed(2)}${o.feat ? ` · фит: ${esc(artist(o.feat).n)}` : ''}</div></div>`;
+  <div class="note">Длительность ${mmss(+o.dur || 180)}: ${durNote(+o.dur || 180)}</div><div class="note">Тренд жанра ${esc(o.g)}: ×${(S.trends[o.g] || 1).toFixed(2)}${o.feat ? ` · фит: ${esc(artist(o.feat).n)}` : ''}</div></div>`;
 }
 FORM_UPD.st = k => { if (k === 'cs') UI.st.cs = +UI.st.cs; const el = $('#st-prev'); if (el) el.innerHTML = stPreview(); };
 VIEWS.studio = () => {
@@ -93,9 +93,10 @@ VIEWS.studio = () => {
   const tr = Object.entries(S.trends).sort((a, b) => b[1] - a[1]);
   return `<div class="sec-h"><div><h1>Студия</h1><p>Собери трек: бит, продюсер, запись, сведение и обложка. Качество зависит от вложений и твоих навыков.</p></div></div>
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">
-  <div class="card glow"><h3>Новый трек</h3>
+  ${UI.stMode && UI.stMode !== 'full' ? studioAlt() : `<div class="card glow">${studioModes()}<h3>Новый трек</h3>
     <div class="fgrid">
       <label class="f">Название песни<input id="st-title" data-f="st.title" value="${esc(o.title)}" maxlength="40" placeholder="Например, Ночной Конотоп" autocomplete="off"></label>
+      <label class="f">Длительность трека${sel('st', 'dur', DURS.map(t => [t, mmss(t)]), o.dur)}</label>
       <label class="f">Жанр${sel('st', 'g', D.GENRES.map(g => [g, g]), o.g)}</label>
       <label class="f">Язык${sel('st', 'lang', Object.entries(D.LANGS), o.lang)}</label>
       <label class="f">Бит${sel('st', 'beat', D.BEATS.map(b => [b.id, `${b.n} — ${money(b.cost)}`]).concat(S.tw.beats.filter(b => !b.excl).map(b => ['own_' + b.id, `Свой бит «${b.n}» (качество ${b.q}) — бесплатно`])), o.beat)}</label>
@@ -110,15 +111,15 @@ VIEWS.studio = () => {
     ${featOpts.length === 1 ? `<p class="note" style="margin-top:8px">Чтобы добавить фит, договорись с артистом в разделе <a href="#" data-a="go" data-v="artists">Артисты</a>.</p>` : ''}
     <div class="row" id="st-prev" style="margin-top:16px;align-items:flex-start;gap:16px">${stPreview()}</div>
     <div class="row" style="margin-top:14px"><button class="btn pri" data-a="record">Записать трек</button><span class="note">После записи трек попадёт в черновики — выпусти сразу или назначь дату релиза.</span></div>
-  </div>
-  <div class="col">
+  </div>`}
+  <div class="col">${snipListCard()}
     <div class="card"><h3>Черновики и запланированные</h3>${drafts.length ? `<div class="list">${drafts.map(s => `<div class="song">${coverSVG(s, 52)}<div style="flex:1"><div class="t">${esc(s.title)}${featName(s)}</div><div class="row small" style="gap:6px;margin-top:3px">${qTag(s.q)}<span class="tag">${esc(s.g)}</span>${s.st === 'sched' ? `<span class="tag p">релиз ${dshort(s.rel)}</span>` : ''}${s.presave ? `<span class="tag b">пре-сейвы ×${(1 + s.presave).toFixed(1)}</span>` : ''}</div></div>
       <div class="col" style="gap:6px">${s.st === 'draft' ? `<button class="btn sm pri" data-a="relModal" data-id="${s.id}">Выпустить</button>` : `<button class="btn sm" data-a="relNow" data-id="${s.id}">Выпустить сейчас</button>`}<button class="btn sm ghost red" data-a="delSong" data-id="${s.id}">Удалить</button></div></div>`).join('')}</div>` : empty('Черновиков нет', 'Запиши первый трек слева')}</div>
     <div class="card"><h3>Тренды жанров</h3><p class="note" style="margin-bottom:8px">Трендовые жанры получают больше прослушиваний. Тренды меняются каждый день.</p>${tr.map(([g, v]) => hbar(g, (v - .6) * 100, '×' + v.toFixed(2), v > 1.1 ? 'linear-gradient(90deg,#ec4899,#f43f5e)' : '')).join('')}</div>
   </div></div>`;
 };
 ACT2.record = () => {
-  const o = { ...UI.st };
+  const o = { ...UI.st, dur: +UI.st.dur || 180 };
   if (o.feat && REQLANG[o.feat] && REQLANG[o.feat] !== o.lang && o.lang !== 'mix') return toast(`${artist(o.feat).n} записывается только на языке: ${D.LANGS[REQLANG[o.feat]]}`, 'r');
   const s = createSong(o);
   if (!s) return;
@@ -678,13 +679,14 @@ ACT2.buy = d => {
 };
 
 /* ======================= ТЕЛЕФОН ======================= */
-const APPS = [['msg', 'Сообщения', '#34d399', 'Сб'], ['bank', 'Банк', '#10b981', '₴'], ['cal', 'Календарь', '#f43f5e', String(dateOf(0).getDate())], ['sp', 'Spotify', '#1ed760', 'Sp'], ['am', 'Apple Music', '#fa2d48', 'Am'], ['sc', 'SoundCloud', '#ff5500', 'Sc'], ['ytm', 'YouTube Music', '#ff0033', 'Ym'], ['ig', 'Instagram', 'linear-gradient(135deg,#f9ce34,#ee2a7b,#6228d7)', 'Ig'], ['tt', 'TikTok', '#111', 'Tt'], ['tg', 'Telegram', '#2aabee', 'Tg'], ['yt', 'YouTube', '#ff0033', 'Yt'], ['tw', 'Twitch', '#9146ff', 'Tw'], ['charts', 'Чарты', '#a855f7', '#1'], ['newsapp', 'Новости', '#3b82f6', 'Н'], ['set', 'Настройки', '#6b7280', '⚙']];
+const APPS = [['msg', 'Сообщения', '#34d399', 'Сб'], ['bank', 'Банк', '#10b981', '₴'], ['cal', 'Календарь', '#f43f5e', String(dateOf(0).getDate())], ['sp', 'Spotify', '#1ed760', 'Sp'], ['am', 'Apple Music', '#fa2d48', 'Am'], ['sc', 'SoundCloud', '#ff5500', 'Sc'], ['ytm', 'YouTube Music', '#ff0033', 'Ym'], ['ig', 'Instagram', 'linear-gradient(135deg,#f9ce34,#ee2a7b,#6228d7)', 'Ig'], ['tt', 'TikTok', '#111', 'Tt'], ['tg', 'Telegram', '#2aabee', 'Tg'], ['yt', 'YouTube', '#ff0033', 'Yt'], ['tw', 'Twitch', '#9146ff', 'Tw'], ['charts', 'Чарты', '#a855f7', '#1'], ['newsapp', 'Новости', '#3b82f6', 'Н'], ['ch', 'Chrome', '#fff', '<b style="color:#1a73e8">Ch</b>'], ['set', 'Настройки', '#6b7280', '⚙']];
 VIEWS.phone = () => {
   const a = UI.phone, x = dateOf(S.day);
   let scr;
   if (a === 'home') scr = `<div style="text-align:center;padding-top:10px"><div class="disp" style="font-size:44px">${String(9 + S.day % 12).padStart(2, '0')}:${String(S.day * 7 % 60).padStart(2, '0')}</div><div class="small mut">${WD[x.getDay()]}, ${dshort(S.day)}</div></div><div class="apps">${APPS.map(([k, n, c, t]) => `<button class="app" data-a="phoneapp" data-v="${k}"><i style="background:${c}">${k === 'cal' ? x.getDate() : t}${k === 'msg' && S.offers.length ? `<b>${S.offers.length}</b>` : ''}</i>${n}</button>`).join('')}</div>`;
   else if (SA[a]) scr = streamApp(a);
   else if (SO[a]) scr = socialApp(a);
+  else if (a === 'ch') scr = chromeApp(false);
   else scr = `<div class="papp"><div class="hd"><button class="btn sm" data-a="phoneapp" data-v="home" aria-label="Назад">‹</button><b>${APPS.find(z => z[0] === a)[1]}</b></div>${PHONE_APPS[a]()}</div>`;
   return `<div class="sec-h"><div><h1>Телефон</h1><p>Сообщения с предложениями, банк, календарь и все музыкальные приложения в одном месте.</p></div></div>
   <div class="phone"><div class="notch"></div><div class="sb"><span>${String(9 + S.day % 12).padStart(2, '0')}:${String(S.day * 7 % 60).padStart(2, '0')}</span><span>5G · ${Math.round(S.energy)}%</span></div><div class="scr">${scr}</div></div>`;

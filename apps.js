@@ -5,7 +5,7 @@ const SO = {
   yt: { n: 'YouTube', bg: '#0f0f0f', ac: '#ff0033', on: '#fff', grad: '#ff0033', tabs: [['home', 'Главная'], ['shorts', 'Shorts'], ['create', '＋'], ['profile', 'Канал'], ['stats', 'Студия']] },
   tg: { n: 'Telegram', bg: '#0e1621', ac: '#2aabee', on: '#fff', grad: '#2aabee', tabs: [['home', 'Канал'], ['stats', 'Статистика']] }
 };
-const APP_ORDER = [['sp', 'Spotify', '#1ed760', 'Sp'], ['am', 'Apple Music', '#fa2d48', 'Am'], ['sc', 'SoundCloud', '#ff5500', 'Sc'], ['ytm', 'YouTube Music', '#ff0033', 'Ym'], ['yt', 'YouTube', '#ff0033', 'Yt'], ['ig', 'Instagram', 'linear-gradient(135deg,#f9ce34,#ee2a7b,#6228d7)', 'Ig'], ['tt', 'TikTok', '#111', 'Tt'], ['tg', 'Telegram', '#2aabee', 'Tg']];
+const APP_ORDER = [['sp', 'Spotify', '#1ed760', 'Sp'], ['am', 'Apple Music', '#fa2d48', 'Am'], ['sc', 'SoundCloud', '#ff5500', 'Sc'], ['ytm', 'YouTube Music', '#ff0033', 'Ym'], ['yt', 'YouTube', '#ff0033', 'Yt'], ['ig', 'Instagram', 'linear-gradient(135deg,#f9ce34,#ee2a7b,#6228d7)', 'Ig'], ['tt', 'TikTok', '#111', 'Tt'], ['tg', 'Telegram', '#2aabee', 'Tg'], ['ch', 'Chrome', '#fff', '<b style="color:#1a73e8">Ch</b>']];
 const KIND_IC = { photo: '📷', snippet: '🎵', teaser: '⏳', live: '🔴', reply: '💬', challenge: '🔥', tgpost: '✉', vlog: '🎬', ad: '📣' };
 const ago = d => { const n = S.day - d; return n <= 0 ? 'сегодня' : n === 1 ? 'вчера' : n < 7 ? n + ' дн. назад' : n < 30 ? Math.floor(n / 7) + ' нед. назад' : n < 365 ? Math.floor(n / 30) + ' мес. назад' : Math.floor(n / 365) + ' г. назад'; };
 const handle = () => S.p.alias.toLowerCase().replace(/[^a-z0-9а-яіїєё_.]/gi, '_');
@@ -104,12 +104,13 @@ ACT2.appPost = d => { UI.ov = null; UI.tab.soc = d.v; go('social'); };
 /* ---------- полноэкранный режим ---------- */
 function appOverlay() {
   const k = UI.ov; if (!k) return '';
-  return `<div class="ov" id="ov" role="dialog" aria-label="${SA[k] ? SA[k].n : SO[k].n}">${SA[k] ? streamApp(k, true) : socialApp(k, true)}</div>`;
+  return `<div class="ov" id="ov" role="dialog" aria-label="${k === 'ch' ? 'Chrome' : SA[k] ? SA[k].n : SO[k].n}">${k === 'ch' ? chromeApp(true) : SA[k] ? streamApp(k, true) : socialApp(k, true)}</div>`;
 }
-const ovKey = () => UI.ov ? [UI.ov, SA[UI.ov] ? UI.sa && UI.sa.tab + UI.saSong + UI.saAlb + UI.saChart : UI.so && UI.so.tab + UI.soPost].join('|') : '';
+const ovKey = () => UI.ov === 'ch' ? ['ch', UI.ch.site, UI.ch.id, UI.ch.q, UI.ch.hist.length].join('|') : UI.ov ? [UI.ov, SA[UI.ov] ? UI.sa && UI.sa.tab + UI.saSong + UI.saAlb + UI.saChart : UI.so && UI.so.tab + UI.soPost].join('|') : '';
 ACT2.appOpen = d => {
   UI.ov = d.v;
-  if (SA[d.v]) { UI.sa = { app: d.v, tab: d.id ? 'track' : 'home', back: [] }; if (d.id) UI.saSong = d.id; }
+  if (d.v === 'ch') { UI.ch = { site: d.site || 'home', id: d.id || '', q: '', cap: '', hist: [] }; }
+  else if (SA[d.v]) { UI.sa = { app: d.v, tab: d.id ? 'track' : 'home', back: [] }; if (d.id) UI.saSong = d.id; }
   else UI.so = { app: d.v, tab: 'home', back: [] };
   closeModal(); render();
 };
@@ -117,7 +118,7 @@ ACT2.appClose = () => { UI.ov = null; render(); };
 
 /* ---------- раздел «Приложения» ---------- */
 VIEWS.apps = () => `<div class="sec-h"><div><h1>Приложения</h1><p>Открывай стриминги и соцсети на весь экран — как настоящие приложения. Все цифры — твоя статистика в игре.</p></div></div>
-  <div class="card"><div class="lapps">${APP_ORDER.map(([k, n, c, t]) => { const v = SA[k] ? short(saML(k)) + ' слуш./мес.' : short(S.foll[k]) + ' подписчиков'; return `<button class="lapp" data-a="appOpen" data-v="${k}"><i style="background:${c}">${t}</i><b>${n}</b><small>${v}</small></button>`; }).join('')}</div>
+  <div class="card"><div class="lapps">${APP_ORDER.map(([k, n, c, t]) => { const v = k === 'ch' ? 'браузер · SnipZone' : SA[k] ? short(saML(k)) + ' слуш./мес.' : short(S.foll[k]) + ' подписчиков'; return `<button class="lapp" data-a="appOpen" data-v="${k}"><i style="background:${c}">${t}</i><b>${n}</b><small>${v}</small></button>`; }).join('')}</div>
   <p class="note" style="margin-top:12px">Внутриигровая имитация сервисов: без настоящих логотипов и данных. Другие исполнители в чартах — вымышленные.</p></div>`;
 
 /* ---------- создание публикаций: Instagram, TikTok, YouTube ---------- */

@@ -223,7 +223,7 @@ const EVENTS = {
     res: d => {
       const A = D.AWARDS.find(a => a.id === d.a);
       const ch = clamp(.25 + (S.pop - A.req) / 40 + S.rep / 300 + S.hits * .03, .05, .85);
-      if (Math.random() < ch) { S.flags.award = true; S.rep = clamp(S.rep + 6, 0, 100); S.auth = clamp(S.auth + 10, 0, 100); S.hype = clamp(S.hype + 20, 0, 100); news(`${S.p.alias} побеждает на ${A.n} с треком «${d.song}»!`, 'good'); return `ПОБЕДА! «${d.song}» забирает награду ${A.n}.`; }
+      if (Math.random() < ch) { S.flags.award = true; (S.wins = S.wins || []).push({ a: A.id, song: d.song, day: S.day }); S.rep = clamp(S.rep + 6, 0, 100); S.auth = clamp(S.auth + 10, 0, 100); S.hype = clamp(S.hype + 20, 0, 100); news(`${S.p.alias} побеждает на ${A.n} с треком «${d.song}»!`, 'good'); return `ПОБЕДА! «${d.song}» забирает награду ${A.n}.`; }
       news(`${S.p.alias} уходит с ${A.n} без награды, но номинация укрепила статус.`, 'ind'); S.auth = clamp(S.auth + 2, 0, 100); return 'В этот раз награда досталась другому. Но номинация — уже признание.';
     }
   }
@@ -302,7 +302,7 @@ function render() {
   <nav class="mnav">${[['home', 'Главная'], ['studio', 'Студия'], ['releases', 'Релизы'], ['concerts', 'Концерты']].map(([k, n]) => `<button class="${VIEW === k ? 'on' : ''}" data-a="go" data-v="${k}">${icon(k)}${n}</button>`).join('')}<button data-a="more" class="${['home', 'studio', 'releases', 'concerts'].includes(VIEW) ? '' : 'on'}">${icon('more')}Ещё${offers ? ` (${offers})` : ''}</button></nav>
   <div class="more" id="more" data-a="moreclose"><div class="sheet">${NAV.filter(n => !['home', 'studio', 'releases', 'concerts'].includes(n[0])).map(([k, n]) => `<button class="nav ${VIEW === k ? 'on' : ''}" data-a="go" data-v="${k}">${icon(k)}<span>${n}</span></button>`).join('')}</div></div>${appOverlay()}`;
   document.body.classList.toggle('ovopen', !!UI.ov);
-  const k1 = ovKey(), pk = VIEW === 'phone' ? [UI.phone, UI.sa && UI.sa.tab, UI.saSong, UI.saAlb, UI.so && UI.so.tab, UI.soPost].join('|') : '';
+  const k1 = ovKey(), pk = VIEW === 'phone' ? [UI.phone, UI.ch && UI.ch.site + UI.ch.id, UI.sa && UI.sa.tab, UI.saSong, UI.saAlb, UI.so && UI.so.tab, UI.soPost].join('|') : '';
   if (ovEl && UI.ov && k1 === UI._ovk) $('#ov').scrollTop = ovS;
   if (ph && pk && pk === UI._pk && $('.phone .scr')) $('.phone .scr').scrollTop = phS;
   UI._ovk = k1; UI._pk = pk;
