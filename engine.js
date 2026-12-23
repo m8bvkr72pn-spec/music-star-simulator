@@ -431,6 +431,7 @@ function tick() {
   // чарты
   if (typeof tickTwitch === 'function') tickTwitch();
   if (typeof tickPosts === 'function') tickPosts();
+  if (typeof tickTix === 'function') tickTix();
   updCharts();
   checkAch();
   pushHist();

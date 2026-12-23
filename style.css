@@ -406,3 +406,43 @@ button.sz-row:hover{background:#ffffff10}
 .wk-box th{background:#cfe3ff;padding:6px}.wk-box td{padding:4px 8px;border-top:1px solid #e3e5e8}
 .wk-box svg{border-radius:8px}
 @media(max-width:600px){.wk-box{float:none;max-width:100%;margin:0 0 10px}}
+/* Квиток.online */
+.tx{background:#f5f3ff;color:#111827;min-height:100%}
+.tx-hd{display:flex;align-items:center;gap:10px;padding:12px 16px;background:#4c1d95;color:#fff;flex-wrap:wrap}
+.tx-hd>b{font:700 18px Unbounded}.tx-hd>b span{color:#c4b5fd}
+.tx-hd .ch-a{color:#fff;font-size:13px}
+.tx-btn{background:#7c3aed;color:#fff;border:0;border-radius:10px;padding:8px 14px;font:800 13px Manrope;cursor:pointer}
+.tx-btn.big{display:block;width:100%;padding:13px;font-size:15px;margin-top:12px}
+.tx-btn:disabled{background:#a1a1aa;cursor:not-allowed}
+.tx-h{font:800 16px Manrope;margin:18px 0 8px}
+.tx-card{display:flex;align-items:center;gap:12px;width:100%;background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:10px;margin-bottom:8px;color:#111827;font:inherit;cursor:pointer}
+.tx-card:hover{border-color:#7c3aed}
+.tx-card.me{border:2px solid #7c3aed}
+.tx-date{display:flex;flex-direction:column;align-items:center;width:44px;flex:none;line-height:1.1}
+.tx-date b{font:700 20px Unbounded}.tx-date small{font-size:11px;color:#6b7280}
+.tx-poster{width:54px;height:54px;border-radius:10px;display:grid;place-items:center;flex:none;color:#fff;font:700 22px Unbounded;overflow:hidden}
+.tx-poster svg{border-radius:50%}
+.tx-price{font-weight:800;color:#7c3aed;flex:none;font-size:13px}
+.tx-bar{height:6px;background:#e5e7eb;border-radius:3px;overflow:hidden;margin:5px 0 3px;max-width:240px}
+.tx-bar.big{height:12px;max-width:none;border-radius:6px}
+.tx-bar i{display:block;height:100%;background:linear-gradient(90deg,#7c3aed,#ec4899)}
+.tx-empty{background:#fff;border:1px dashed #c4b5fd;border-radius:12px;padding:14px;font-size:14px}
+.tx-chips button{background:#ede9fe;color:#4c1d95}.tx-chips button.on{background:#7c3aed;color:#fff}
+.tx-tk{display:flex;flex-direction:column;background:#fff;border-left:5px solid #7c3aed;border-radius:10px;padding:8px 12px;margin-bottom:6px;font-size:13px}
+.tx-tk small{color:#6b7280}
+.tx-row{display:grid;grid-template-columns:60px 1fr auto auto;gap:10px;padding:7px 0;border-bottom:1px solid #e5e7eb;font-size:13px}
+.tx-hero{color:#fff;padding:26px 16px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}
+.tx-hero svg{border-radius:50%}
+.tx-hero h1{font:700 28px Unbounded;margin:6px 0 0}
+.tx-hero p{margin:0;opacity:.9}
+.tx-org{background:#ede9fe;color:#4c1d95;font-weight:800;font-size:12px;border-radius:8px;padding:6px 10px;margin-bottom:10px;display:inline-block}
+.tx-info{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:10px}
+.tx-info div{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:8px 10px;display:flex;flex-direction:column}
+.tx-info small{color:#6b7280;font-size:11px}.tx-info b{font-size:16px}
+.tx-seats{display:grid;grid-template-columns:repeat(20,1fr);gap:3px;background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:10px;margin:10px 0}
+.tx-seats i{aspect-ratio:1;border-radius:3px;background:#e5e7eb}.tx-seats i.on{background:#7c3aed}
+.tx-form{display:flex;gap:8px;align-items:flex-end;margin-bottom:10px;flex-wrap:wrap}
+.tx-form.col{flex-direction:column;align-items:stretch}
+.tx-form label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:#4b5563;flex:1;min-width:180px}
+.tx-form input,.tx-form select{border:1px solid #d1d5db;border-radius:8px;padding:9px 10px;font:14px Manrope;background:#fff;color:#111827}
+.tx .note{color:#6b7280}

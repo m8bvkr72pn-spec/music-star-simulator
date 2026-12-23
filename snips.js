@@ -155,9 +155,10 @@ function npcSnips() {
 /* ---------- Chrome ---------- */
 const CH_SITES = {
   home: ['search.web', 'Поиск'], results: ['search.web/?q=', 'Результаты'], snip: ['snipzone.fm', 'SnipZone'], upload: ['snipzone.fm/upload', 'SnipZone — загрузка'], snipPage: ['snipzone.fm/s/', 'SnipZone'],
+  tix: ['kvytok.online', 'Квиток'], txEvent: ['kvytok.online/event/', 'Квиток'], txNew: ['kvytok.online/organizer/new', 'Квиток'],
   site: [null, 'Официальный сайт'], news: ['muznews.ua', 'МузНовости'], wiki: ['muzwiki.org/wiki/', 'МузВики']
 };
-const chUrl = () => { const c = UI.ch, s = CH_SITES[c.site]; if (c.site === 'site') return handle() + '.music'; if (c.site === 'results') return s[0] + encodeURIComponent(c.q || ''); if (c.site === 'snipPage') return s[0] + (c.id || ''); if (c.site === 'wiki') return s[0] + encodeURIComponent(S.p.alias); return s[0]; };
+const chUrl = () => { const c = UI.ch, s = CH_SITES[c.site]; if (c.site === 'site') return handle() + '.music'; if (c.site === 'results') return s[0] + encodeURIComponent(c.q || ''); if (c.site === 'snipPage' || c.site === 'txEvent') return s[0] + (c.id || ''); if (c.site === 'wiki') return s[0] + encodeURIComponent(S.p.alias); return s[0]; };
 const chLink = (site, label, extra = '') => `<button class="ch-a" data-a="chGo" data-v="${site}" ${extra}>${label}</button>`;
 function chSearch(q) {
   q = (q || '').trim().toLowerCase(); if (!q) return [];
@@ -171,6 +172,7 @@ function chSearch(q) {
   }
   released().filter(s => has(s.title)).forEach(s => res.push(['song', s.id, `${S.p.alias} — ${s.title}${saFeat(s)}`, 'spotify (в игре)', `Трек · ${dstr(s.rel)} · ${fmt(s.tot)} прослушиваний`]));
   S.snips.filter(x => x.post && has(x.title)).forEach(x => res.push(['snipPage', x.id, `«${x.title}» — сниппет ${S.p.alias}`, 'snipzone.fm', `${short(x.post.plays)} прослушиваний · ждут релиз: ${short(x.post.waits)}`]));
+  if (has(S.p.alias) || has('концерт') || has('билет') || has('квиток') || has('афиш')) res.push(['tix', '', 'Квиток.online — концерты и билеты' + (has(S.p.alias) ? `: ${S.p.alias}` : ''), 'kvytok.online', `Афиша концертов, продажа билетов. Концертов ${S.p.alias} в продаже: ${S.concerts.filter(c => c.st === 'sched').length}`]);
   S.news.filter(n => has(n.text)).slice(0, 8).forEach(n => res.push(['news', '', n.text.slice(0, 70) + (n.text.length > 70 ? '…' : ''), 'muznews.ua', dstr(n.day)]));
   D.ARTISTS.filter(a => has(a.n)).slice(0, 5).forEach(a => res.push(['artist', a.id, `${a.n} — артист`, 'search.web', `${a.g} · популярность в игре ${Math.round(a.pop)} · фит в разделе «Артисты»`]));
   if (has('snip') || has('сниппет')) res.push(['snip', '', 'SnipZone — сниппеты и демки', 'snipzone.fm', 'Выкладывай сниппеты, узнавай реакцию фанатов до релиза.']);
@@ -180,7 +182,7 @@ function chSearch(q) {
 const CH_PAGES = {
   home() {
     return `<div class="ch-home"><div class="ch-logo">Поиск</div><div class="ch-sbox"><input id="ch-q" data-f="ch.q" value="${esc(UI.ch.q || '')}" placeholder="Найди себя, свой трек или новости" autocomplete="off"><button class="btn pri sm" data-a="chFind">Найти</button></div>
-      <div class="ch-tiles">${[['snip', 'SnipZone', '#ff5f6d', 'Sz'], ['site', 'Мой сайт', '#a855f7', avatarSVG(S.p.av, 40)], ['news', 'МузНовости', '#3b82f6', 'Н'], ['wiki', 'МузВики', '#e5e7eb', 'W']].map(([k, n, c, t]) => `<button class="ch-tile" data-a="chGo" data-v="${k}"><i style="background:${c}">${t}</i>${n}</button>`).join('')}</div>
+      <div class="ch-tiles">${[['snip', 'SnipZone', '#ff5f6d', 'Sz'], ['tix', 'Квиток', '#7c3aed', '🎫'], ['site', 'Мой сайт', '#a855f7', avatarSVG(S.p.av, 40)], ['news', 'МузНовости', '#3b82f6', 'Н'], ['wiki', 'МузВики', '#e5e7eb', 'W']].map(([k, n, c, t]) => `<button class="ch-tile" data-a="chGo" data-v="${k}"><i style="background:${c}">${t}</i>${n}</button>`).join('')}</div>
       <p class="small mut" style="text-align:center">Попробуй найти «${esc(S.p.alias)}»</p></div>`;
   },
   results() {
@@ -247,7 +249,7 @@ function chromeApp(full) {
   if (!UI.ch) UI.ch = { site: 'home', q: '', hist: [] };
   const c = UI.ch, pg = CH_PAGES[c.site] ? c.site : 'home';
   return `<div class="ch"><div class="ch-bar"><button data-a="${full ? 'appClose' : 'phoneapp'}" data-v="home" aria-label="Закрыть браузер">✕</button><button data-a="chBack" ${c.hist.length ? '' : 'disabled'} aria-label="Назад">‹</button><button data-a="chGo" data-v="home" aria-label="Домой">⌂</button><div class="ch-url">🔒 ${esc(chUrl())}</div></div>
-    <div class="ch-bm">${[['home', 'Поиск'], ['snip', 'SnipZone'], ['site', 'Мой сайт'], ['news', 'Новости'], ['wiki', 'МузВики']].map(([k, n]) => `<button class="${pg === k ? 'on' : ''}" data-a="chGo" data-v="${k}">${n}</button>`).join('')}</div>
+    <div class="ch-bm">${[['home', 'Поиск'], ['snip', 'SnipZone'], ['tix', 'Билеты'], ['site', 'Мой сайт'], ['news', 'Новости'], ['wiki', 'МузВики']].map(([k, n]) => `<button class="${pg === k ? 'on' : ''}" data-a="chGo" data-v="${k}">${n}</button>`).join('')}</div>
     <div class="ch-body">${CH_PAGES[pg]()}</div>${UI.np ? streamMini({ ac: '#ff5f6d' }) : ''}</div>`;
 }
 const chNav = (site, extra = {}) => { const c = UI.ch; c.hist.push([c.site, c.id, c.q]); if (c.hist.length > 30) c.hist.shift(); c.site = site; Object.assign(c, extra); render(); };

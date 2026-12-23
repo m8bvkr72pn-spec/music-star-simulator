@@ -477,7 +477,7 @@ VIEWS.concerts = () => {
   const up = S.concerts.filter(c => c.st === 'sched'), done = S.concerts.filter(c => c.st !== 'sched').slice().reverse();
   const gigs = S.gigs.slice().reverse();
   return `<div class="sec-h"><div><h1>Концерты</h1><p>Начинай с баров и клубов на 100–500 человек, расти до концертных залов, арен и стадионов.</p></div><div class="row"><span class="tag">шоу: ${S.stats.concerts}</span><span class="tag">билетов продано: ${short(S.stats.tickets)}</span><span class="tag y">солд-аутов: ${S.stats.soldouts}</span></div></div>
-  <div class="card glow"><h3>Организовать концерт</h3><div class="fgrid">
+  <div class="card glow"><div class="row between"><h3>Организовать концерт</h3><button class="btn sm" data-a="appOpen" data-v="ch" data-site="tix">Билеты в Chrome</button></div><div class="fgrid">
     <label class="f">Регион${sel('cf', 'reg', Object.entries(D.REG), o.reg)}</label>
     <label class="f">Город${sel('cf', 'city', D.CITIES.filter(c => c.r === o.reg).map(c => [c.id, `${c.n} (${c.c})`]), o.city)}</label>
     <label class="f">Через сколько дней (3–120)<input id="cf-days" type="number" min="3" max="120" data-f="cf.days" value="${o.days}"><span class="note" id="cf-dl">${dstr(S.day + (+o.days || 0))}</span></label>
