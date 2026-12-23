@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Music Star Simulator</title>
+<meta name="claude:search" content="Music Star Simulator — симулятор карьеры музыканта на русском языке: создай артиста, записывай треки в студии, выпускай синглы и альбомы, веди соцсети и давай концерты, проживая игровые дни. Тёмный неоновый интерфейс с фиолетовыми и розовыми акцентами и виртуальным смартфоном с приложениями в стиле Instagram, TikTok, Telegram, YouTube, X, Spotify, Apple Music, SoundCloud и Shazam. Жанр: экономический симулятор жизни, tycoon, career sim.">
+<meta name="theme-color" content="#07070b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700;800&family=Grand+Hotel&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="menu" class="hidden"></div>
+<div id="create" class="hidden"></div>
+<div id="game" class="hidden">
+  <header class="top" id="top"></header>
+  <nav class="side" id="side"></nav>
+  <main id="view"></main>
+</div>
+<div id="daybar" class="daybar hidden"></div>
+<button id="phoneBtn" class="phone-btn hidden" data-act="openPhone" aria-label="Открыть телефон"></button>
+<div id="phone" class="hidden"></div>
+<div id="modal" class="hidden"></div>
+<div id="toasts"></div>
+<noscript><p style="padding:20px">Для игры нужен JavaScript.</p></noscript>
+<script src="js/data.js"></script>
+<script src="js/core.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/phone.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/snip.js"></script>
+</body>
+</html>
