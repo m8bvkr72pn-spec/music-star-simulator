@@ -112,6 +112,7 @@ function streamMini(T) {
   }
 }
 function streamApp(k, full) {
+  if (k === 'sp' && typeof spotifyApp === 'function') return spotifyApp(full);
   const T = SA[k];
   if (!UI.sa || UI.sa.app !== k) UI.sa = { app: k, tab: 'home', back: [] };
   const scr = UI.sa.tab;

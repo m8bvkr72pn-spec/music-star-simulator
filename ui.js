@@ -302,7 +302,7 @@ function render() {
   <nav class="mnav">${[['home', 'Главная'], ['studio', 'Студия'], ['releases', 'Релизы'], ['concerts', 'Концерты']].map(([k, n]) => `<button class="${VIEW === k ? 'on' : ''}" data-a="go" data-v="${k}">${icon(k)}${n}</button>`).join('')}<button data-a="more" class="${['home', 'studio', 'releases', 'concerts'].includes(VIEW) ? '' : 'on'}">${icon('more')}Ещё${offers ? ` (${offers})` : ''}</button></nav>
   <div class="more" id="more" data-a="moreclose"><div class="sheet">${NAV.filter(n => !['home', 'studio', 'releases', 'concerts'].includes(n[0])).map(([k, n]) => `<button class="nav ${VIEW === k ? 'on' : ''}" data-a="go" data-v="${k}">${icon(k)}<span>${n}</span></button>`).join('')}</div></div>${appOverlay()}`;
   document.body.classList.toggle('ovopen', !!UI.ov);
-  const k1 = ovKey(), pk = VIEW === 'phone' ? [UI.phone, UI.ch && UI.ch.site + UI.ch.id, UI.sa && UI.sa.tab, UI.saSong, UI.saAlb, UI.so && UI.so.tab, UI.soPost].join('|') : '';
+  const k1 = ovKey(), pk = VIEW === 'phone' ? [UI.phone, UI.ch && UI.ch.site + UI.ch.id, UI.sa && UI.sa.tab, UI.saSong, UI.saAlb, UI.so && UI.so.tab, UI.soPost, UI.spx && UI.spx.v + UI.spx.a].join('|') : '';
   if (ovEl && UI.ov && k1 === UI._ovk) $('#ov').scrollTop = ovS;
   if (ph && pk && pk === UI._pk && $('.phone .scr')) $('.phone .scr').scrollTop = phS;
   UI._ovk = k1; UI._pk = pk;
@@ -332,7 +332,7 @@ function renderCreate() {
   <div class="f mut small" style="font-weight:700">Жанр</div>${chips('genre', D.GENRES.map(g => [g, g]), c.genre)}
   <div class="f mut small" style="font-weight:700">Сильная сторона</div>${chips('strong', [['lyrics', 'Тексты'], ['vocal', 'Вокал'], ['stage', 'Сцена']], c.strong)}
   <div class="f mut small" style="font-weight:700">Начальный капитал</div>${chips('capital', [[5000, 'Скромный · 5 000 ₴'], [20000, 'Средний · 20 000 ₴'], [60000, 'Обеспеченный · 60 000 ₴']], c.capital)}
-  <div class="f mut small" style="font-weight:700">Год начала карьеры</div>${chips('year', [2023, 2024, 2025, 2026, 2027].map(y => [y, '1 января ' + y]), c.year)}
+  <div class="f mut small" style="font-weight:700">Год начала карьеры</div>${chips('year', [2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027].map(y => [y, '1 января ' + y]), c.year)}
   <div class="f mut small" style="font-weight:700">Внешность: тон кожи</div>${sw('skin', SKIN, c.av.skin)}
   <div class="f mut small" style="font-weight:700">Причёска</div>${chips('hair', HAIRS.map((h, i) => [i, h]), c.av.hair)}
   <div class="f mut small" style="font-weight:700">Цвет волос</div>${sw('hc', HAIRC, c.av.hc)}

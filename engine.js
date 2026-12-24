@@ -363,6 +363,7 @@ function tick() {
   syncFriend();
   if (typeof tickWork === 'function') tickWork();
   if (typeof tickSnips === 'function') tickSnips();
+  if (typeof tickWar === 'function') tickWar();
   if (S.day % 365 === 0) { S.p.age++; news(`У ${S.p.alias} день рождения: ${S.p.age}!`, 'me'); }
   // тренды жанров
   D.GENRES.forEach(g => { S.trends[g] = clamp(S.trends[g] * R(.985, 1.016), .6, 1.6); });

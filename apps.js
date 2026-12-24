@@ -89,7 +89,7 @@ const SO_SCR = {
 };
 function socialApp(k, full) {
   const T = SO[k];
-  if (!UI.so || UI.so.app !== k) UI.so = { app: k, tab: 'home', back: [] };
+  if (!UI.so || UI.so.app !== k) UI.so = { app: k, tab: k === 'tg' ? 'chats' : 'home', back: [] };
   const scr = UI.so.tab;
   const title = k === 'ig' ? `<b class="so-logo" style="background:${T.grad};-webkit-background-clip:text;background-clip:text;color:transparent">Instagram</b>` : k === 'tt' ? `<b class="so-logo" style="background:${T.grad};-webkit-background-clip:text;background-clip:text;color:transparent">TikTok</b>` : `<b class="so-logo" style="color:${T.ac}">${T.n}</b>`;
   return `<div class="sa so-${k}" style="background:${T.bg};--ac:${T.ac}"><div class="sa-top"><button data-a="${UI.so.back.length ? 'soBack' : full ? 'appClose' : 'phoneapp'}" data-v="home" aria-label="Назад">‹</button>${title}<span class="note">имитация</span></div>
@@ -106,12 +106,12 @@ function appOverlay() {
   const k = UI.ov; if (!k) return '';
   return `<div class="ov" id="ov" role="dialog" aria-label="${k === 'ch' ? 'Chrome' : SA[k] ? SA[k].n : SO[k].n}">${k === 'ch' ? chromeApp(true) : SA[k] ? streamApp(k, true) : socialApp(k, true)}</div>`;
 }
-const ovKey = () => UI.ov === 'ch' ? ['ch', UI.ch.site, UI.ch.id, UI.ch.q, UI.ch.hist.length].join('|') : UI.ov ? [UI.ov, SA[UI.ov] ? UI.sa && UI.sa.tab + UI.saSong + UI.saAlb + UI.saChart : UI.so && UI.so.tab + UI.soPost].join('|') : '';
+const ovKey = () => UI.ov === 'ch' ? ['ch', UI.ch.site, UI.ch.id, UI.ch.q, UI.ch.hist.length].join('|') : UI.ov === 'sp' && UI.spx ? ['sp', UI.spx.v, UI.spx.a].join('|') : UI.ov ? [UI.ov, SA[UI.ov] ? UI.sa && UI.sa.tab + UI.saSong + UI.saAlb + UI.saChart : UI.so && UI.so.tab + UI.soPost].join('|') : '';
 ACT2.appOpen = d => {
   UI.ov = d.v;
   if (d.v === 'ch') { UI.ch = { site: d.site || 'home', id: d.id || '', q: '', cap: '', hist: [] }; }
   else if (SA[d.v]) { UI.sa = { app: d.v, tab: d.id ? 'track' : 'home', back: [] }; if (d.id) UI.saSong = d.id; }
-  else UI.so = { app: d.v, tab: 'home', back: [] };
+  else UI.so = { app: d.v, tab: d.v === 'tg' ? 'chats' : 'home', back: [] };
   closeModal(); render();
 };
 ACT2.appClose = () => { UI.ov = null; render(); };
