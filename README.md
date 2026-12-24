@@ -8,6 +8,10 @@
 
 Отдельная версия игры с виртуальным смартфоном (Instagram, TikTok, Telegram, YouTube, X, Spotify, Apple Music, SoundCloud, Shazam, Chrome), сниппетами, BeatMarket, выбором длительности трека и тремя слотами сохранения. Открывается по адресу `https://<ваш-логин>.github.io/<имя-репозитория>/v2/`.
 
+## Симулятор рэпера (папка `rap/`)
+
+Отдельная игра-телефон: студия с битами, сниппеты и залёты, Spotify, Apple Music, YouTube Music, SoundCloud, TikTok, Instagram, YouTube, Telegram, пиар, мерч, фиты, туры и 6 384 города. Открывается по адресу `https://<ваш-логин>.github.io/<имя-репозитория>/rap/`.
+
 ## Запуск локально
 
 Откройте `index.html` в браузере — сборка не нужна.
