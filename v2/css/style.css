@@ -516,3 +516,11 @@ main#view{padding:22px 22px 140px;max-width:1240px;width:100%}
 .war-pin b{color:#2aabee}.war-pin span{color:#ccd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .war-date{align-self:center;background:rgba(0,0,0,.35);color:#fff;font-size:12px;font-weight:600;border-radius:12px;padding:3px 10px;margin:10px 0 4px;flex:none}
 .war-mute{flex:none;background:#17212b;color:#2aabee;font-weight:700;font-size:14px;padding:13px 0 26px;width:100%;border-top:1px solid #0e1621}
+/* Работа */
+.job-card{display:flex;flex-direction:column}
+.job-card p{flex:1}
+.job-em{width:46px;height:46px;border-radius:14px;background:var(--card2);display:grid;place-items:center;font-size:24px;flex:none}
+.job-lock{opacity:.6}
+.job-vol{border-color:rgba(56,189,248,.45);background:linear-gradient(135deg,rgba(37,99,235,.16),rgba(250,204,21,.12))}
+.job-card>.row:last-child{flex-wrap:nowrap;align-items:center;gap:8px}
+.job-card>.row:last-child .btn,.job-card>.row:last-child .chip{flex:none;white-space:nowrap}
