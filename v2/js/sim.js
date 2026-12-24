@@ -70,9 +70,10 @@ function nextDay(quiet) {
     let tr = 0;
     if (S.trend && S.trend.trackId === t.id && S.trend.until >= S.day) tr = S.trend.power;
     const jitter = rand(0.88, 1.12) * labelMul;
-    let s = (fanPart + organic + featB + pl + t.hype + t.viral + tr) * jitter * clamp(Math.pow(180 / trackDur(t), 0.3), 0.8, 1.3);
+    const boom = t.boom || 0; t.boom = 0;
+    let s = boom + (fanPart + organic + featB + pl + t.hype + t.viral + tr) * jitter * clamp(Math.pow(180 / trackDur(t), 0.3), 0.8, 1.3);
     s = Math.max(0, Math.round(s));
-    t.newL = (organic + featB + pl + t.hype + t.viral + tr) * jitter; // новые слушатели (не фанаты)
+    t.newL = boom * 0.6 + (organic + featB + pl + t.hype + t.viral + tr) * jitter; // новые слушатели (не фанаты)
     t.today = s; t.streams += s; t.hist.push(s); if (t.hist.length > 60) t.hist.shift();
     t.hype *= 0.8; t.viral *= 0.86; if (t.hype < 1) t.hype = 0; if (t.viral < 1) t.viral = 0;
     t.shazToday = Math.round(s * 0.011 * (0.4 + fresh) + t.viral * 0.02);
