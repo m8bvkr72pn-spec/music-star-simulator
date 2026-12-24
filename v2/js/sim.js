@@ -671,7 +671,7 @@ function randomEvents() {
     }
   }
   // лейбл
-  if (!S.label && st.pop > 35 && chance(0.012)) {
+  if (typeof labelTick !== 'function' && !S.label && st.pop > 35 && chance(0.012)) { // заменено системой лейблов (labels.js)
     const name = pick(LABELS); const k = lvl + 1;
     const offer = {type: 'label', name, adv: Math.round(30000 * Math.pow(k, 2.6) * rand(.7, 1.3)), share: +(rand(.35, .6)).toFixed(2), boost: +(0.15 + k * 0.05).toFixed(2), promo: Math.round(2000 * k * k), days: 365 * ri(1, 3), status: 'open', exp: S.day + 10};
     addMsg({from: name, kind: 'label'}, 'Здравствуйте! Мы следим за вашим ростом и готовы предложить контракт: аванс ' + money(offer.adv) + ', вы получаете ' + Math.round(offer.share * 100) + '% роялти, мы вкладываемся в продвижение (+' + Math.round(offer.boost * 100) + '% к прослушиваниям). Срок — ' + Math.round(offer.days / 365) + ' г.', offer);

@@ -524,3 +524,8 @@ main#view{padding:22px 22px 140px;max-width:1240px;width:100%}
 .job-vol{border-color:rgba(56,189,248,.45);background:linear-gradient(135deg,rgba(37,99,235,.16),rgba(250,204,21,.12))}
 .job-card>.row:last-child{flex-wrap:nowrap;align-items:center;gap:8px}
 .job-card>.row:last-child .btn,.job-card>.row:last-child .chip{flex:none;white-space:nowrap}
+/* Лейблы */
+.lbl-logo{border-radius:14px;display:grid;place-items:center;font-weight:900;font-size:15px;color:#fff;flex:none;letter-spacing:.5px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+.lbl-card{border-color:color-mix(in srgb,var(--lc) 45%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--lc) 14%,transparent),transparent 60%),var(--card)}
+.lbl-card .list>.row:last-child{border-bottom:0!important}
+.lbl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:14px}
