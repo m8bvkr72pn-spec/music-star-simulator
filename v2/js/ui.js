@@ -416,7 +416,7 @@ function viewConcerts() {
     return head + (done.length ? `<div class="grid g4" style="margin-bottom:14px">${tile('Концертов', done.length)}${tile('Зрителей', fmtN(sum(done.map(c => c.res.att))))}${tile('Прибыль', money(tot))}${tile('Средняя оценка', Math.round(sum(done.map(c => c.res.perf)) / done.length) + '/100')}</div><div class="card scroll"><table class="stack"><thead><tr><th>Дата</th><th>Город</th><th>Площадка</th><th class="num">Зрители</th><th class="num">Билеты</th><th class="num">Мерч</th><th class="num">Прибыль</th><th class="num">Шоу</th></tr></thead><tbody>${done.slice().reverse().map(c => `<tr><td>${fmtDate(c.day)}</td><td>${esc(c.city)}</td><td>${c.fest ? esc(c.fest) : (VENUES.find(v => v.id === c.venue) || {}).name}</td><td class="num">${fmtN(c.res.att)}${c.fest ? '' : '/' + fmtN(c.cap)}</td><td class="num">${money(c.res.gross)}</td><td class="num">${money(c.res.merch)}</td><td class="num ${c.res.net >= 0 ? 'good' : 'bad'}">${money(c.res.net)}</td><td class="num">${c.res.perf}</td></tr>`).join('')}</tbody></table></div>` : '<div class="card"><div class="empty">Ты ещё не выступал</div></div>');
   }
   const lvl = levelIdx(); const sec = teamItem('security');
-  const venueOpts = (cur, act, k) => `<div class="opt">${VENUES.map(v => { const lock = lvl < v.minLvl; const noSec = v.sec && (!sec || sec.lvl < v.sec); return `<button class="optc ${cur === v.id ? 'on' : ''}" data-act="${act}" data-k="${k}" data-v="${v.id}" ${lock ? 'disabled' : ''}><span><span class="n">${v.name}</span><div class="s">до ${fmtN(v.cap)} зрителей${lock ? ' · со статуса «' + LEVELS[v.minLvl].name + '»' : noSec ? ' · нужна охрана' : ''}</div></span><span class="p">${money(v.rent * country(k === 'CO.venue' ? CO.country : S.player.country).cost)}</span></button>`; }).join('')}</div>`;
+  const venueOpts = (cur, act, k) => `<div class="opt">${VENUES.map(v => { const lock = lvl < v.minLvl; return `<button class="optc ${cur === v.id ? 'on' : ''}" data-act="${act}" data-k="${k}" data-v="${v.id}" ${lock ? 'disabled' : ''}><span><span class="n">${v.name}</span><div class="s">до ${fmtN(v.cap)} зрителей${lock ? ' · со статуса «' + LEVELS[v.minLvl].name + '»' : ''}</div></span><span class="p">${money(v.rent * country(k === 'CO.venue' ? CO.country : S.player.country).cost)}</span></button>`; }).join('')}</div>`;
   if (t === 'tour') {
     const countries = TOUR_REGIONS[TR.region]();
     const cities = []; countries.forEach(c => country(c).cities.slice(0, TR.region === 'home' ? 8 : 2).forEach(ct => cities.push([c, ct])));
@@ -461,7 +461,7 @@ ACT.tourGo = () => {
   const need = sum(list.map(([c]) => v.rent * country(c).cost));
   if (!canPay(need)) { toast('Нужно ' + money(need) + ' на аренду площадок', 'bad'); return; }
   for (let i = 0; i < list.length; i++) { const [c, ct] = list[i]; if (bookConcert({country: c, city: ct, venue: TR.venue, price: Math.round(fairPrice(c) * TR.mult), days: +TR.start + i * 3, promo: 0, tour: tourId}, true)) ok++; else break; }
-  if (!ok) { toast('Не удалось забронировать: проверь статус и охрану', 'bad'); return; }
+  if (!ok) { toast('Не удалось забронировать: проверь статус и даты', 'bad'); return; }
   const name = {home: 'Тур по стране', eu: 'Европейский тур', na: 'Североамериканский тур', cis: 'Тур', world: 'Мировой тур'}[TR.region];
   S.tours.push({id: tourId, name, n: ok, start: S.day + +TR.start});
   addNews('tour', S.player.alias + ' объявил ' + name.toLowerCase() + ': ' + ok + ' городов', 'Старт — ' + fmtDate(S.day + +TR.start) + '. Билеты уже в продаже.', 'concert', true);

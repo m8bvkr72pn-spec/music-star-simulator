@@ -517,7 +517,6 @@ function bookConcert(o, silent) {
   const lvl = levelIdx();
   if (lvl < v.minLvl) { if (!silent) toast('Площадка доступна со статуса «' + LEVELS[v.minLvl].name + '»', 'bad'); return null; }
   const sec = teamItem('security');
-  if (v.sec && (!sec || sec.lvl < v.sec)) { if (!silent) toast('Для этой площадки нужна охрана: ' + (v.sec === 2 ? 'служба безопасности' : 'охранник'), 'bad'); return null; }
   const rent = Math.round(v.rent * co.cost);
   const promo = +o.promo || 0;
   if (!canPay(rent + promo)) { if (!silent) toast('Нужно ' + money(rent + promo) + ' на аренду и промо', 'bad'); return null; }
