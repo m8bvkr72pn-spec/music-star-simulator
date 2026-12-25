@@ -12,6 +12,10 @@
 
 Отдельная игра-телефон: студия с битами, сниппеты и залёты, Spotify, Apple Music, YouTube Music, SoundCloud, TikTok, Instagram, YouTube, Telegram, пиар, мерч, фиты, туры и 6 384 города. Открывается по адресу `https://<ваш-логин>.github.io/<имя-репозитория>/rap/`.
 
+## The Rise (папка `rise/`)
+
+Симулятор карьеры артиста 2021–2027: меню в виде экрана телефона, игровые TikTok, Instagram, YouTube, Spotify, Apple Music, SoundCloud, YouTube Music, Telegram и Twitch, канал «Небо 24/02» на украинском, концерты и мировые туры, лейбл, контракты, мерч. Открывается по адресу `https://<ваш-логин>.github.io/<имя-репозитория>/rise/`.
+
 ## Запуск локально
 
 Откройте `index.html` в браузере — сборка не нужна.
