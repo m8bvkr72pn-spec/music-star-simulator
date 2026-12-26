@@ -62,7 +62,7 @@ const st = G.store = {
   del(k) { delete mem[k]; try { localStorage.removeItem(K + k) } catch { } },
 };
 G.SLOTS = 5;
-const meta = s => JSON.stringify({ stage: s.a.stage, day: s.day, fans: s.fans, money: Math.round(s.money), pop: s.pop, at: Date.now(), photo: '', genre: s.a.genre });
+const meta = s => JSON.stringify({ stage: s.a.stage, day: s.day, fans: s.fans, money: Math.round(s.money), pop: s.pop, sand: s.sand ? 1 : 0, at: Date.now(), photo: '', genre: s.a.genre });
 G.save = (slot = G.s.slot) => {
   if (!G.s) return false;
   const s = G.s, keep = s.slot; s.slot = slot;

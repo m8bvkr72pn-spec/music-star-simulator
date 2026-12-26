@@ -4,7 +4,9 @@ const U = G.u, D = G.d, X = G.sim, A = G.act, { rnd, int, chance, pick, clamp } 
 const needE = e => { if (G.s.energy < e) no(`Не хватает энергии: нужно ${e}, есть ${Math.floor(G.s.energy)}.`) }, needM = c => { if (G.s.money < c) no(`Не хватает денег: нужно ${U.money(c)}.`) };
 const init = s => { s.tal ||= {}; s.prac ||= {}; s.fd ||= {}; s.fh ||= []; if (s.course === undefined) s.course = null };
 const boot = X.boot; X.boot = () => { boot(); if (G.s) init(G.s) };
-const create = G.create; G.create = o => { const s = create(o); init(s); return s };
+const create = G.create; G.create = o => { const s = create(o); init(s); if (o.sand) { s.sand = 1; s.money = G.SAND } return s };
+G.SAND = 1e8; // стартовый баланс песочницы
+A.sand = k => { const s = G.s; if (!s.sand) no('Доступно только в песочнице.'); if (k == 'money') { s.money += G.SAND; return 'На счёт добавлено 100 000 000 ₴.' } if (k == 'energy') { s.energy = 100; return 'Энергия восстановлена.' } if (k == 'fans') { X.addFans(1e5); s.pop = G.popOf(s.fans); return 'Фанатов стало больше.' } if (k == 'skills') { for (const q in s.sk) s.sk[q] = Math.min(100, s.sk[q] + 10); return 'Все навыки выросли на 10.' } no('Неизвестное действие.') };
 
 // ================= навыки =================
 DB.ranks = [[0, 'Новичок'], [20, 'Любитель'], [35, 'Уверенный'], [50, 'Профи'], [70, 'Мастер'], [88, 'Легенда']];
