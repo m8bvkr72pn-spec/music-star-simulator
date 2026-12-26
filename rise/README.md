@@ -14,6 +14,7 @@
 | `js/actions.js` | действия игрока `G.act.*`; ошибки — исключения с понятным текстом |
 | `js/audio.js` | генератор бита на WebAudio |
 | `js/ui/*.js`, `js/app.js` | экраны, обложки, графики, меню |
+| `js/grow.js`, `js/ui/grow.js` | навыки и таланты, реклама клипов, рост подписчиков, живой эфир Twitch |
 | `js/live.js`, `js/ui/live.js` | Twitch, канал «Небо 24/02», поздняя вирусность видео |
 | `js/ui/platforms.js`, `css/apps.css` | экраны приложений (TikTok, Instagram, YouTube, Spotify и другие) и меню-телефон |
 

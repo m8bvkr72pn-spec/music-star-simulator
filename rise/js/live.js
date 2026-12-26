@@ -1,13 +1,11 @@
 /* Twitch-эфиры, канал о войне и поздняя вирусность видео. Сообщения канала вычисляются по дате и в сохранение не пишутся. */
 {
 const U = G.u, D = G.d, X = G.sim, A = G.act, { rnd, chance, pick, clamp } = U, H = U.hash, no = m => { throw new Error(m) };
-const need = e => { if (G.s.energy < e) no(`Не хватает энергии: нужно ${e}, есть ${Math.floor(G.s.energy)}. Пропустите день.`) };
 
 // ================= Twitch =================
 DB.tw = {
   cats: [['music', 'Музыка', 1], ['talk', 'Общение', 1.05], ['games', 'Игры', .9], ['react', 'Реакции на треки', 1.15], ['beat', 'Пишу бит в эфире', .95], ['help', 'Сбор помощи Украине', 1]],
   eq: [['Ноутбук и телефон', 0], ['Веб-камера и микрофон', 6000], ['Свет, две камеры, звук', 45000], ['Студия для эфиров', 380000]],
-  en: { 1: 10, 2: 18, 4: 32, 6: 45 },
   chat: ['привет с работы', 'это уже в плейлисте?', 'сделай погромче бит', 'ору', 'какой бпм?', 'первый раз на стриме, остаюсь', 'сыграй старое', 'когда альбом', 'звук отличный', 'клип, срочно клип', 'передай привет Львову', 'чат, тише, он думает', 'это хит', 'второй час слушаю', 'где купить мерч', 'лучший стрим недели', 'фит с кем будет?', 'не выключай'],
   help: ['задонатил, держимся', 'обнимаю всех из Харькова', 'спасибо, что не молчишь', 'у нас отбой, я снова тут', 'на генератор хватит?', 'из Одессы привет', 'закинул сколько смог', 'берегите себя', 'сбор закроем сегодня', 'слушаю из метро'],
 };
@@ -15,19 +13,6 @@ const fresh = () => ({ f: 0, subs: 0, n: 0, min: 0, aff: 0, eq: 0, last: 0, peak
 const boot = X.boot; X.boot = () => { boot(); const s = G.s; if (s) { s.tw ||= { ...fresh(), f: Math.round((s.fans || 0) * .02) }; s.sky ||= { given: 0 } } };
 const create = G.create; G.create = o => { const s = create(o); s.tw = { ...fresh(), f: Math.round(s.fans * .05) }; s.sky = { given: 0 }; return s };
 A.twCats = () => DB.tw.cats.filter(c => c[0] != 'help' || X.war());
-A.stream = o => {
-  const s = G.s, t = s.tw, c = A.twCats().find(c => c[0] == o.cat) || no('Выберите категорию эфира.'), hrs = +o.hrs, e = DB.tw.en[hrs] || no('Выберите длительность.');
-  if (t.last == s.day) no('Сегодня эфир уже был. Следующий — завтра.'); need(e); s.energy -= e; t.last = s.day;
-  const avg = Math.max(1, Math.round(Math.min(3e5, (2 + t.f * .035 + s.fans * .002) * c[2] * (.6 + s.sk.charisma / 100) * (1 + t.eq * .13) * (1 + s.hype / 120) * Math.exp(U.gauss() * .25)))), peak = Math.round(avg * rnd(1.25, 1.9)), raid = chance(.07) ? { n: pick(DB.rivals).name, v: Math.round(rnd(20, 90) + avg * rnd(.3, .9)) } : null;
-  const f = U.round(avg * hrs * .11 + (raid ? raid.v * .2 : 0)), subs = t.aff ? U.round(avg * hrs * .01) : 0, don = Math.round(avg * hrs * rnd(1, 3.6) * X.infl() * (c[0] == 'help' ? 2.2 : 1)), ads = t.aff ? Math.round(avg * hrs * .35) : 0;
-  t.f += f; t.subs += subs; t.n++; t.min += hrs * 60; t.peak = Math.max(t.peak, peak); X.addFans(avg * hrs * .006, s.a.lang); X.skill('charisma', .25 * hrs);
-  if (c[0] == 'help') { s.sky.given += don; G.rep(Math.min(2.5, .6 + Math.log10(don + 1) * .3), 'Благотворительный эфир') } else if (don) G.tx('Twitch', don); if (ads) G.tx('Twitch', ads);
-  if (c[0] == 'music') { X.skill('performance', .2 * hrs); const x = s.songs.filter(X.live).at(-1); if (x) x.vi = (x.vi || 0) + avg * hrs * .02 } if (c[0] == 'beat') X.skill('production', .3 * hrs); if (c[0] == 'react') s.hype = Math.min(100, s.hype + 1.5);
-  const r = { d: s.day, cat: c[1], k: c[0], title: (o.title || '').trim().slice(0, 80) || c[1], hrs, avg, peak, f, subs, don, ads, raid, clip: 0, cs: U.int(1, 1e9) };
-  // удачный момент сам уходит в TikTok; дальше решают алгоритмы
-  if (chance(.3)) { const x = s.songs.filter(X.live), p = A.mkPost({ pl: 'tt', type: 'clip', prod: Math.min(2, t.eq), song: ['music', 'react'].includes(c[0]) && x.length ? pick(x).id : 0, txt: 'Момент со стрима: ' + r.title, au: 1 }, .9, 'Клип со стрима'); r.clip = p.id; if (p.vir) G.news('me', 'Клип со стрима залетает в TikTok.', 1) }
-  t.h.unshift(r); t.h.length = Math.min(t.h.length, 20); return r;
-};
 A.twAff = () => { const t = G.s.tw; if (t.aff) no('Партнёрка уже подключена.'); if (t.f < 50 || t.min < 500 || t.n < 7) no('Нужно 50 фолловеров, 500 минут и 7 эфиров.'); t.aff = 1; return 'Партнёрка подключена: теперь доступны платные подписки и реклама.' };
 A.twEq = () => { const s = G.s, t = s.tw, n = DB.tw.eq[t.eq + 1] || no('Лучшее оборудование уже куплено.'), c = A.P(n[1]); if (s.money < c) no(`Не хватает денег: нужно ${U.money(c)}.`); G.tx('Оборудование', -c); t.eq++; return `Куплено: ${n[0]}.` };
 

@@ -1,6 +1,6 @@
 // Автоигрок: прогоняет карьеру и печатает баланс. node tests/bot.js [годы] [seed-имя]
 global.window = global; const p = '../js/';
-for (const f of ['data/geo', 'data/artists', 'data/misc', 'core', 'sim', 'actions', 'live']) (0, eval)(require('fs').readFileSync(__dirname + '/' + p + f + '.js', 'utf8'));
+for (const f of ['data/geo', 'data/artists', 'data/misc', 'core', 'sim', 'actions', 'live', 'grow']) (0, eval)(require('fs').readFileSync(__dirname + '/' + p + f + '.js', 'utf8'));
 const { u: U, d: D, act: A, sim: X } = G, T = f => { try { return f() } catch (e) { if (!/[а-я]/i.test(e.message)) throw e; T.e[e.message.slice(0, 40)] = (T.e[e.message.slice(0, 40)] || 0) + 1 } }; T.e = {};
 const lang = process.argv[4] || 'uk', cc = process.argv[5] || 'UA:Киев';
 G.create({ year: +process.argv[3] || 2021, slot: 1, first: 'А', last: 'Б', stage: 'Bot', birth: '2002-05-05', country: cc.slice(0, 2), city: cc, genre: 'trap', lang, langs: ['en'], money: 5000 });
@@ -17,6 +17,7 @@ for (let i = 0; i < days; i++) {
   if (s.energy > 30) T(() => A.post({ pl: U.pick(['tt', 'ys']), type: 'trend', prod: spend > 1e5 ? 2 : spend > 5000 ? 1 : 0, song: s.songs.find(X.live)?.id, brand: s.brands.find(b => !b.ok)?.b }));
   for (const b of s.brands) if (!b.ok) T(() => A.post({ pl: b.pl, type: DB.postTypes[b.pl][0][0], prod: 0, brand: b.b }));
   if (i % 3 == 0 && s.energy > 25) T(() => A.stream({ cat: U.pick(A.twCats())[0], hrs: 2 })); if (!s.tw.aff) T(() => A.twAff()); if (i % 40 == 0) T(() => A.give(500));
+  { const x = s.songs.find(x => x.clip && !x.cad && X.live(x)); if (x && i % 20 == 0 && spend > 3000) T(() => A.clipAd(x.id, { b: Math.min(spend * .2, 2e6), n: 7, fmt: U.pick(['feed', 'skip', 'shorts']), cc: '' })) } if (i % 15 == 0) for (const t of DB.talents) if (X.talPoints().free > X.tal(t.id)) T(() => A.talent(t.id)); if (!s.course && s.money > A.courseCost('vocal') * 5) T(() => A.course(U.pick(Object.keys(s.sk))));
   if (i % 9 == 0) for (const k in s.sk) if (s.money > A.trainCost(k) * 12) T(() => A.train(k));
   if (!s.yt.mon) T(() => A.monet()); if (i % 30 == 5) { const a = DB.artists.filter(a => X.featCost(a) < spend && X.npcPop(a) > s.pop).sort((a, b) => X.npcPop(b) - X.npcPop(a))[0]; if (a) T(() => A.feat(a.id, 1.2)) }
   if (i % 12 == 0 && s.shows.filter(x => !x.done && !x.off).length < 3 && s.pop > 14) { const cs = Object.entries(s.fc).sort((a, b) => b[1] - a[1]).slice(0, 5).map(x => x[0]).filter(c => c != 'RU'), c = DB.cities.filter(c => cs.includes(c.c)).sort(() => Math.random() - .5)[0], d = s.day + 25; if (c) T(() => A.book({ city: c.id, v: A.pickVenue(c.id, d), day: D.iso(d), price: X.fair(c.c), ad: Math.min(spend * .05, 2e5), len: 60, fill: 100 })) }
